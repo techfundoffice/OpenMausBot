@@ -1091,7 +1091,7 @@
       "add_mcp_server"
     ]
   },
-  "default+mausbot": {
+  "default+ai-office-bot": {
     "bytes": 57958,
     "sha256": "4afc20102b2a9af321552d43b7eca5e19ac7786674fc9be04b25abb32d3cab65",
     "tools": [
@@ -1142,7 +1142,7 @@
       "mark_notifications_read"
     ]
   },
-  "skills+shared+voice+mausbot": {
+  "skills+shared+voice+ai-office-bot": {
     "bytes": 63789,
     "sha256": "e2fcf2493453439bb72ca338d3b1ca878866a06a85ce8bec9e6f24442b5d4358",
     "tools": [

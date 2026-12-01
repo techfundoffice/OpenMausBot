@@ -1,4 +1,4 @@
-// mausbot-connector: `run` (the service), `enroll` (the code on stdin), `status`, `probe`, `version`.
+// ai-office-bot-connector: `run` (the service), `enroll` (the code on stdin), `status`, `probe`, `version`.
 import { readFileSync, statfsSync } from "node:fs";
 import { join } from "node:path";
 
@@ -92,11 +92,11 @@ async function run(): Promise<void> {
   const state = new StateStore(PATHS.state);
   const docker = new SocketDocker(PATHS.docker);
   const instance = process.env.MAUSBOT_INSTANCE || "unknown";
-  log(`MausBot connector ${CONNECTOR_VERSION} starting`);
+  log(`AI Office Bot connector ${CONNECTOR_VERSION} starting`);
   // A connector removed with SIGKILL never said it went offline.
   state.saveStatus({ connected: false });
   let record: AgentRecord | null = state.agent();
-  if (!record) log("waiting for this server to be connected: run the install command with the code MausBot shows");
+  if (!record) log("waiting for this server to be connected: run the install command with the code AI Office Bot shows");
   while (!record) {
     await sleep(2_000);
     record = state.agent();
@@ -184,7 +184,7 @@ async function enrollCommand(): Promise<void> {
   state.saveAgent(record);
   // Connected again only once the service has connected with this token.
   state.saveStatus({ connected: false, unauthorized: false, lastError: null });
-  console.log(`This server is connected to MausBot (server ${record.serverId}).`);
+  console.log(`This server is connected to AI Office Bot (server ${record.serverId}).`);
 }
 
 function statusCommand(): void {
@@ -220,7 +220,7 @@ const commands: Record<string, () => Promise<void> | void> = {
 
 const command = commands[process.argv[2] ?? "run"];
 if (!command) {
-  console.error("usage: mausbot-connector run | enroll | status | probe | version");
+  console.error("usage: ai-office-bot-connector run | enroll | status | probe | version");
   process.exitCode = 2;
 } else {
   Promise.resolve().then(command).catch((error) => {

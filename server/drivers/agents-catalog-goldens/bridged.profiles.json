@@ -474,7 +474,7 @@
       "use_tool"
     ]
   },
-  "default+mausbot": {
+  "default+ai-office-bot": {
     "bytes": 16626,
     "sha256": "2fbdc0fe4b7ef8f79656d905209e20f34196cfd9229e2602e163037e9922a2b3",
     "tools": [
@@ -495,7 +495,7 @@
       "use_tool"
     ]
   },
-  "skills+shared+voice+mausbot": {
+  "skills+shared+voice+ai-office-bot": {
     "bytes": 17474,
     "sha256": "a2a2c5d6e09d1a5bbd2f98d879c585f88e5dbb74a972877db3086c9144d7542f",
     "tools": [

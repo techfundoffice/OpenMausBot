@@ -2195,7 +2195,7 @@ describe("managed endpoint provider capacity", () => {
     const text = await response.text();
     expect(JSON.parse(text)).toMatchObject({
       ok: true,
-      service: "openmausbot-control-plane",
+      service: "ai-office-bot-control-plane",
       capacity: {
         checkedAt: expect.any(Number),
         dnsRecords: { limit: 3500, used: 400 },
@@ -2231,7 +2231,7 @@ const SECOND_ACCOUNT_ID = "2b".repeat(16);
 const SECOND_ZONE_ID = "3c".repeat(16);
 const SECOND_SUFFIX = "mausbot.si";
 const SECOND_TOKEN_SECRET = "CLOUDFLARE_API_TOKEN_MAUSBOT_SI";
-const SECOND_TOKEN = "test-only-mausbot-si-api-token-with-no-real-access";
+const SECOND_TOKEN = "test-only-ai-office-bot-si-api-token-with-no-real-access";
 
 interface AccountsFixture {
   env: Env;
@@ -3339,7 +3339,7 @@ describe("managed endpoints in several Cloudflare accounts", () => {
     const text = await response.text();
     expect(JSON.parse(text)).toEqual({
       ok: true,
-      service: "openmausbot-control-plane",
+      service: "ai-office-bot-control-plane",
       capacity: {
         status: "ok",
         checkedAt: now - 120_000,
