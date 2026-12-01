@@ -105,6 +105,18 @@ describe("repairing paths a move to My Cloud left behind", () => {
     expect(readJson(join(dataDir, "routines.json")).routines[0].prompt).toBe(`Read ${dataDir}/files/brief.md.`);
   });
 
+  it.skipIf(process.platform === "win32")("rewrites a data folder still named .openmausbot, as every move it repairs was made", () => {
+    const dataDir = directory();
+    receipt(dataDir);
+    json(join(dataDir, "routines.json"), { version: 1, routines: [
+      { id: "pc", botId: "bot", enabled: true, prompt: "Read C:\\Users\\Ada\\.openmausbot\\files\\brief.md and C:\\Users\\Ada\\.openmausbot-old\\x.md." },
+    ], runs: [] });
+
+    expect(repairMovedWorkspacePaths(dataDir)).toEqual(["routines.json"]);
+    expect(readJson(join(dataDir, "routines.json")).routines[0].prompt)
+      .toBe(`Read ${dataDir}/files/brief.md and C:\\Users\\Ada\\.openmausbot-old\\x.md.`);
+  });
+
   it("changes nothing when the files name more than one other computer's data folder", () => {
     const dataDir = directory();
     const path = receipt(dataDir);
