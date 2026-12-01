@@ -15,7 +15,7 @@ vi.mock("../vps-computer.ts", async (importOriginal) => {
 });
 
 const remove = vi.mocked(vps.removeManagedVpsComputer);
-const CONTAINER = "ai-office-bot-vps-test-abc123";
+const CONTAINER = "openmausbot-vps-test-abc123";
 
 beforeEach(() => {
   remove.mockReset();
