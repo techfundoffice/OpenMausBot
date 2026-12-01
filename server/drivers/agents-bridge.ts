@@ -166,7 +166,7 @@ export function createToolBridge(tools: readonly BridgeTool[]): ToolBridge {
     },
     {
       name: USE_TOOL,
-      description: `Run one AI Office Bot tool that ${FIND_TOOL} gave you, by its exact name, with its input as arguments. It runs exactly as if you had called it directly: the same permissions, limits and refusals apply, and its result comes back unchanged. Read the tool's description and input schema from ${FIND_TOOL} before the first call.`,
+      description: `Run one tool that ${FIND_TOOL} gave you, by its exact name, with its input as arguments. It runs exactly as if you had called it directly: the same permissions, limits and refusals apply, and its result comes back unchanged. Read the tool's description and input schema from ${FIND_TOOL} before the first call.`,
       inputSchema: {
         type: "object",
         additionalProperties: false,

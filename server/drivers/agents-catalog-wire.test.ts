@@ -413,7 +413,7 @@ describe("agents proxy tools/list wire size", () => {
     expect(rows.length).toBeGreaterThan(0);
   });
 
-  it.each(Object.keys(PROFILES).filter((name) => name.endsWith("+aiOfficeBot")))("%s adds at most 2% to the same Chief's list", (name) => {
+  it.each(Object.keys(PROFILES).filter((name) => name.endsWith("+ai-office-bot")))("%s adds at most 2% to the same Chief's list", (name) => {
     const without = name.slice(0, -"+ai-office-bot".length);
     const tools = toolsOf(wires[name]!).map((tool) => tool.name);
     expect(tools.slice(-MAUSBOT_TOOLS.length)).toEqual(MAUSBOT_TOOLS);
