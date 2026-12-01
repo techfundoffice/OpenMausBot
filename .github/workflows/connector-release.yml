@@ -1,7 +1,7 @@
 name: Connector image
 
 # The AI Office Bot connector (connector/), published with every AI Office Bot release as
-# ghcr.io/milind-soni/ai-office-bot-connector for linux/amd64 and linux/arm64. The
+# ghcr.io/milind-soni/mausbot-connector for linux/amd64 and linux/arm64. The
 # Admin pins it by digest; the summary prints it. Only a release tag publishes:
 # no pull request starts this, and a manual run on a branch builds nothing.
 on:
@@ -46,7 +46,7 @@ jobs:
       - id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
-          images: ghcr.io/${{ steps.repo.outputs.owner }}/ai-office-bot-connector
+          images: ghcr.io/${{ steps.repo.outputs.owner }}/mausbot-connector
           tags: |
             type=sha,format=long
             type=ref,event=tag
@@ -63,5 +63,5 @@ jobs:
       - name: Connector image digest
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
-          IMAGE: ghcr.io/${{ steps.repo.outputs.owner }}/ai-office-bot-connector
+          IMAGE: ghcr.io/${{ steps.repo.outputs.owner }}/mausbot-connector
         run: echo "MAUSBOT_CONNECTOR_IMAGE=${IMAGE}@${DIGEST}" | tee -a "$GITHUB_STEP_SUMMARY"

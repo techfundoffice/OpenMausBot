@@ -73,7 +73,7 @@ function requireUpdaterTarget(resources, label) {
   requireFile(updateFile);
   const update = readFileSync(updateFile, "utf8");
   if (!/^owner: milind-soni$/m.test(update) || !/^repo: OpenMausBot$/m.test(update)) {
-    fail(`${label} app-update.yml does not point at milind-soni/AI Office Bot`);
+    fail(`${label} app-update.yml does not point at milind-soni/OpenMausBot`);
   }
 }
 
@@ -452,7 +452,7 @@ try {
     "usr",
     "share",
     "applications",
-    "com.ai-office-bot.app.desktop",
+    "com.openmausbot.app.desktop",
   );
   const scalableIcon = path.join(
     extracted,
@@ -471,7 +471,7 @@ try {
     "Name=AI Office Bot",
     "Exec=/opt/AI Office Bot/ai-office-bot %U",
     "Icon=ai-office-bot",
-    "StartupWMClass=com.ai-office-bot.app",
+    "StartupWMClass=com.openmausbot.app",
     "Categories=Utility;",
   ]) {
     if (!desktop.includes(expected)) fail(`desktop entry is missing ${JSON.stringify(expected)}`);

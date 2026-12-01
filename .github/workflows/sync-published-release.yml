@@ -45,23 +45,23 @@ jobs:
           # npm attaches its lowercase tarball independently after publishing.
           # The legacy updater bridge mirrors only the desktop/feed assets.
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir assets \
-            --pattern '*.yml' --pattern 'AI Office Bot*' --pattern 'SHA256SUMS-ubuntu-x64.txt'
+            --pattern '*.yml' --pattern 'AI-Office-Bot*' --pattern 'SHA256SUMS-ubuntu-x64.txt'
           required=(
             latest-linux.yml latest-mac.yml latest.yml
-            "AI Office Bot-$version-amd64.deb"
-            "AI Office Bot-$version-arm64.dmg"
-            "AI Office Bot-$version-arm64.dmg.blockmap"
-            "AI Office Bot-$version-arm64.zip"
-            "AI Office Bot-$version-arm64.zip.blockmap"
-            "AI Office Bot-$version-setup.exe"
-            "AI Office Bot-$version-setup.exe.blockmap"
-            "AI Office Bot-$version-x64.dmg"
-            "AI Office Bot-$version-x64.dmg.blockmap"
-            "AI Office Bot-$version-x64.zip"
-            "AI Office Bot-$version-x64.zip.blockmap"
-            "AI Office Bot-$version-x86_64.AppImage"
-            AI Office Bot-amd64.deb AI Office Bot-intel.dmg AI Office Bot-setup.exe
-            AI Office Bot.AppImage AI Office Bot.dmg SHA256SUMS-ubuntu-x64.txt
+            "AI-Office-Bot-$version-amd64.deb"
+            "AI-Office-Bot-$version-arm64.dmg"
+            "AI-Office-Bot-$version-arm64.dmg.blockmap"
+            "AI-Office-Bot-$version-arm64.zip"
+            "AI-Office-Bot-$version-arm64.zip.blockmap"
+            "AI-Office-Bot-$version-setup.exe"
+            "AI-Office-Bot-$version-setup.exe.blockmap"
+            "AI-Office-Bot-$version-x64.dmg"
+            "AI-Office-Bot-$version-x64.dmg.blockmap"
+            "AI-Office-Bot-$version-x64.zip"
+            "AI-Office-Bot-$version-x64.zip.blockmap"
+            "AI-Office-Bot-$version-x86_64.AppImage"
+            AI-Office-Bot-amd64.deb AI-Office-Bot-intel.dmg AI-Office-Bot-setup.exe
+            AI-Office-Bot.AppImage AI-Office-Bot.dmg SHA256SUMS-ubuntu-x64.txt
           )
           for file in "${required[@]}"; do
             test -s "assets/$file" || { echo "::error::$TAG is missing $file"; exit 1; }
@@ -80,15 +80,15 @@ jobs:
           const sha512 = (file) => createHash("sha512").update(readFileSync(file)).digest("base64");
           const expected = new Map([
             ["latest-mac.yml", [
-              `AI Office Bot-${version}-x64.zip`,
-              `AI Office Bot-${version}-arm64.zip`,
-              `AI Office Bot-${version}-x64.dmg`,
-              `AI Office Bot-${version}-arm64.dmg`,
+              `AI-Office-Bot-${version}-x64.zip`,
+              `AI-Office-Bot-${version}-arm64.zip`,
+              `AI-Office-Bot-${version}-x64.dmg`,
+              `AI-Office-Bot-${version}-arm64.dmg`,
             ]],
-            ["latest.yml", [`AI Office Bot-${version}-setup.exe`]],
+            ["latest.yml", [`AI-Office-Bot-${version}-setup.exe`]],
             ["latest-linux.yml", [
-              `AI Office Bot-${version}-x86_64.AppImage`,
-              `AI Office Bot-${version}-amd64.deb`,
+              `AI-Office-Bot-${version}-x86_64.AppImage`,
+              `AI-Office-Bot-${version}-amd64.deb`,
             ]],
           ]);
           let bad = 0;
@@ -147,16 +147,16 @@ jobs:
           test -n "$GH_TOKEN" || { echo "::error::RELEASES_PAT is required for the updater bridge"; exit 1; }
           title=$(cat "$RUNNER_TEMP/release-title.txt")
           state=missing
-          if gh release view "$TAG" --repo milind-soni/ai-office-bot-releases > /dev/null 2>&1; then
-            state=$(gh release view "$TAG" --repo milind-soni/ai-office-bot-releases --json isDraft --jq .isDraft)
+          if gh release view "$TAG" --repo milind-soni/openmausbot-releases > /dev/null 2>&1; then
+            state=$(gh release view "$TAG" --repo milind-soni/openmausbot-releases --json isDraft --jq .isDraft)
           else
-            gh release create "$TAG" --repo milind-soni/ai-office-bot-releases \
+            gh release create "$TAG" --repo milind-soni/openmausbot-releases \
               --draft --title "$title" --notes-file "$RUNNER_TEMP/release-notes.md"
             state=true
           fi
           if [ "$state" != false ]; then
             for file in assets/*; do
-              gh release upload "$TAG" "$file" --repo milind-soni/ai-office-bot-releases --clobber
+              gh release upload "$TAG" "$file" --repo milind-soni/openmausbot-releases --clobber
             done
           fi
           # Published bytes are immutable. Draft uploads and already-published
@@ -173,7 +173,7 @@ jobs:
           // The npm job may attach this optional asset between our download
           // and comparison. It is canonical-only, never an updater artifact.
           canonical.delete(`ai-office-bot-${tag.slice(1)}.tgz`);
-          const legacy = assets("milind-soni/ai-office-bot-releases", process.env.LEGACY_TOKEN);
+          const legacy = assets("milind-soni/openmausbot-releases", process.env.LEGACY_TOKEN);
           if (canonical.size !== legacy.size) throw new Error(`legacy mirror has ${legacy.size} assets; canonical has ${canonical.size}`);
           for (const [name, digest] of canonical) {
             if (legacy.get(name) !== digest) throw new Error(`legacy mirror differs for ${name}`);
@@ -182,12 +182,12 @@ jobs:
           EOF
           # Keep recovery reruns idempotent: published bytes stay immutable,
           # while the legacy title and notes follow the canonical release.
-          gh release edit "$TAG" --repo milind-soni/ai-office-bot-releases \
+          gh release edit "$TAG" --repo milind-soni/openmausbot-releases \
             --title "$title" --notes-file "$RUNNER_TEMP/release-notes.md"
           if [ "$state" != false ]; then
-            gh release edit "$TAG" --repo milind-soni/ai-office-bot-releases --draft=false --latest
+            gh release edit "$TAG" --repo milind-soni/openmausbot-releases --draft=false --latest
           fi
-          gh release view "$TAG" --repo milind-soni/ai-office-bot-releases \
+          gh release view "$TAG" --repo milind-soni/openmausbot-releases \
             --json isDraft --jq .isDraft | grep -q false
 
       - name: Refresh the Vercel docs

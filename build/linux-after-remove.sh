@@ -31,8 +31,8 @@ fi
 # remove an unrelated file that now happens to use the same command name.
 if [ "$TEST_MODE" -eq 0 ]; then
   if command -v update-alternatives >/dev/null 2>&1; then
-    update-alternatives --remove ai-office-bot /opt/AI Office Bot/ai-office-bot
-  elif [ -L /usr/bin/ai-office-bot ] && [ "$(readlink /usr/bin/ai-office-bot)" = /opt/AI Office Bot/ai-office-bot ]; then
+    update-alternatives --remove ai-office-bot "/opt/AI Office Bot/ai-office-bot"
+  elif [ -L /usr/bin/ai-office-bot ] && [ "$(readlink /usr/bin/ai-office-bot)" = "/opt/AI Office Bot/ai-office-bot" ]; then
     rm -- /usr/bin/ai-office-bot
   fi
 fi

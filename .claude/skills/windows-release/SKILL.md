@@ -5,8 +5,8 @@ description: Build and verify the Windows desktop build (NSIS installer + latest
 
 # Windows release
 
-Ships `AI Office Bot-<version>-setup.exe` and its update feed to
-[milind-soni/AI Office Bot](https://github.com/milind-soni/OpenMausBot/releases).
+Ships `AI-Office-Bot-<version>-setup.exe` and its update feed to
+[milind-soni/OpenMausBot](https://github.com/milind-soni/OpenMausBot/releases).
 The unified release workflow mirrors the same bytes to the legacy releases
 repository for apps installed before the updater migration.
 
@@ -43,10 +43,10 @@ Output in `release/`:
 
 | File | Purpose |
 |---|---|
-| `AI Office Bot-<version>-setup.exe` | the installer |
+| `AI-Office-Bot-<version>-setup.exe` | the installer |
 | `latest.yml` | **the update feed** — see step 4 |
-| `AI Office Bot-<version>-setup.exe.blockmap` | differential updates |
-| `AI Office Bot-<version>-x64.zip` | portable, not used by the updater |
+| `AI-Office-Bot-<version>-setup.exe.blockmap` | differential updates |
+| `AI-Office-Bot-<version>-x64.zip` | portable, not used by the updater |
 
 ## 3. Verify before uploading
 
@@ -61,7 +61,7 @@ Get-Content release\win-unpacked\resources\app-update.yml  # feed config
 - Missing `server/index.js` → `utilityProcess.fork` fails → the 🐭 "Couldn't start
   the bot server" page.
 - Missing `ui/index.html` → server has nothing to serve → black window.
-- `app-update.yml` must point at `milind-soni/AI Office Bot` and, while the
+- `app-update.yml` must point at `milind-soni/OpenMausBot` and, while the
   build is unsigned, **must not contain `publisherName`** — electron-updater would
   reject every update as untrusted.
 
@@ -81,27 +81,27 @@ Upload to the **same tag** as the macOS release for that version, so one release
 carries both platforms.
 
 ```powershell
-Copy-Item release/AI Office Bot-<version>-setup.exe release/AI Office Bot-setup.exe
-gh release upload v<version> --repo milind-soni/AI Office Bot `
-  release/AI Office Bot-<version>-setup.exe `
-  release/AI Office Bot-setup.exe `
-  release/AI Office Bot-<version>-setup.exe.blockmap `
+Copy-Item release/AI-Office-Bot-<version>-setup.exe release/AI-Office-Bot-setup.exe
+gh release upload v<version> --repo milind-soni/OpenMausBot `
+  release/AI-Office-Bot-<version>-setup.exe `
+  release/AI-Office-Bot-setup.exe `
+  release/AI-Office-Bot-<version>-setup.exe.blockmap `
   release/latest.yml
 ```
 
 Prefer the repository's **Release** workflow, which builds all platforms from
 one pinned commit and mirrors the complete, byte-identical asset set safely.
 If this emergency manual path is used, the same four files must also be attached
-to the matching draft in `milind-soni/ai-office-bot-releases`; never replace the
+to the matching draft in `milind-soni/openmausbot-releases`; never replace the
 bytes of an already-published asset.
 
 Both names are required, for different consumers:
 
-- **`AI Office Bot-<version>-setup.exe`** is what `latest.yml` references by name and
+- **`AI-Office-Bot-<version>-setup.exe`** is what `latest.yml` references by name and
   sha512. The auto-updater downloads exactly this.
-- **`AI Office Bot-setup.exe`** is a byte-identical copy that gives the README's
-  `/releases/latest/download/AI Office Bot-setup.exe` button a stable URL. This
-  mirrors `AI Office Bot.dmg` sitting beside `AI Office Bot-<version>.dmg`.
+- **`AI-Office-Bot-setup.exe`** is a byte-identical copy that gives the README's
+  `/releases/latest/download/AI-Office-Bot-setup.exe` button a stable URL. This
+  mirrors `AI-Office-Bot.dmg` sitting beside `AI-Office-Bot-<version>.dmg`.
 
 ### latest.yml is not optional
 
