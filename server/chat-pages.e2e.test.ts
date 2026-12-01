@@ -126,7 +126,7 @@ it("shows a jsx page, takes what the person pointed at to the bot as records, re
   const [pageId] = [...stub.service.pages.keys()];
   const html = stub.service.pages.get(pageId!)!.files.get("index.html")!;
   expect(html.startsWith("<!DOCTYPE html>")).toBe(true);
-  expect(html).toContain("window.__ai-office-botPage=function(require,module,exports){");
+  expect(html).toContain("window.__aiOfficeBotPage=function(require,module,exports){");
   expect(html).toContain("_react.useState.call(void 0, \"Pro\")");
   expect(html).not.toContain("useState(\"Pro\")");
   expect(html).not.toContain("Content-Security-Policy");

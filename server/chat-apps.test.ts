@@ -343,10 +343,10 @@ describe("publishablePage", () => {
     const jsx = publishablePage({ store, docs, threadId: THREAD, messageId: "m2" });
     if (!jsx.ok) throw new Error("not publishable");
     const shell = jsx.files[0]!.data.toString();
-    expect(shell).toContain("window.__ai-office-botPage=function(require,module,exports){");
+    expect(shell).toContain("window.__aiOfficeBotPage=function(require,module,exports){");
     expect(shell).toContain("_react.useState.call(void 0, \"Pro\")");
     expect(shell).not.toContain("useState(\"Pro\")");
-    expect(shell).toContain("page: window.__ai-office-botPage })");
+    expect(shell).toContain("page: window.__aiOfficeBotPage })");
     expect(shell).not.toContain(", source: ");
   });
 

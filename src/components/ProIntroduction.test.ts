@@ -51,7 +51,7 @@ it("for someone who may buy: what Cloud does, the Admin's lowest price and money
   const html = await card(signedOut);
   for (const text of ["AI Office Bot Cloud", "Keeps your bots and routines running 24/7, even when this computer is off.", "AI Office Bot Cloud plans from $15/month + tax.",
     "14-day money-back on every plan.", "AI Office Bot on this computer stays free and open source.", "Compare plans", "Start free trial", "Sign in to your Cloud plan"]) expect(html).toContain(text);
-  for (const gone of ["OMB", "$89", "launch price", "New features first", "Get Pro", "AI Office Bot Pro", "AI Office Bot Cloud"]) expect(html).not.toContain(gone);
+  for (const gone of ["OMB", "$89", "launch price", "New features first", "Get Pro", "AI Office Bot Pro", "OpenMausBot Pro", "OpenMausBot Cloud", "MausBot Cloud"]) expect(html).not.toContain(gone);
   press("Start free trial");
   expect(f.dispatch).toHaveBeenCalledWith({ type: "openCloudAdd", source: "app_settings" });
   f.dispatch.mockClear();
