@@ -75,7 +75,7 @@ describe("what each host lets a bot's browser reach", () => {
     }
   });
 
-  it("never reaches OpenMausBot's own ports, on loopback or on this machine's own addresses", async () => {
+  it("never reaches AI Office Bot's own ports, on loopback or on this machine's own addresses", async () => {
     for (const host of ["desktop", "server", "cloud"] as const) {
       for (const [target, address] of [["127.0.0.1:8799", "127.0.0.1"], ["localhost:8799", "::1"], ["::ffff:7f00:1:8799", "::ffff:7f00:1"], ["192.168.1.5:8799", "192.168.1.5"], ["198.51.100.7:8799", "198.51.100.7"]]) {
         expect(await decide(host, target!, [address!], { allowed: () => true, botPort: async () => true }), `${host} ${target}`).toBe("omb");
@@ -162,6 +162,10 @@ describe("browserEngine.egress.allow", () => {
   it("refuses a config entry it cannot read", () => {
     expect(browserEgressConfigSchema.safeParse({ allow: ["10.0.0.0/8"], localNetwork: false }).success).toBe(true);
     expect(browserEgressConfigSchema.safeParse({ allow: ["nas.local"] }).success).toBe(false);
+    expect(browserEgressConfigSchema.safeParse({ home: { on: true } }).success).toBe(true);
+    expect(browserEgressConfigSchema.safeParse({ home: { on: false } }).success).toBe(true);
+    expect(browserEgressConfigSchema.safeParse({ home: { on: true, host: "100.64.0.1" } }).success).toBe(false);
+    expect(browserEgressConfigSchema.safeParse({ home: { on: "yes" } }).success).toBe(false);
   });
 });
 

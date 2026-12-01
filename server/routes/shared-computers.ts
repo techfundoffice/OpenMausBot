@@ -23,21 +23,26 @@ export function createSharedComputerRoutes(deps: {
   personKey: (session: Pick<SessionRecord, "id" | "email">) => string;
   /** A Cloud home that agreed to sleep sends the desktop away until it wakes (server/cloud-power.ts). */
   power: () => Pick<CloudPower, "sleeping" | "sleepSignal"> | null;
-  /** A Cloud home's device links (a lent computer's internet connection); null elsewhere, where the path 404s. */
+  /** Device links. The socket is accepted only when `linkReady` says so, or, when that is omitted, when lending is on. */
   links: DeviceLinks | null;
+  /** Read per request, so turning the home connection on opens the paired computer's link without a restart. */
+  linkReady?: () => boolean;
+  /** The home connection is on: a paired computer may lend its internet connection, and nothing else. */
+  homeLink?: () => boolean;
   upgrades: Upgrades;
   /** On the person's own Cloud: what its bots ask of their computer, and the app there saying how it is. */
   asks?: Pick<ComputerAsks, "present"> | null;
   answerer?: (auth: RequestAuth) => Answerer;
 }): RouteHandler {
   deps.upgrades.route((path) => LINK.test(path));
+  const homeLink = () => deps.homeLink?.() === true;
   return async ({ req, res, path, method, auth, json, readBody }: RouteContext): Promise<typeof PASS | void> => {
     if (path !== "/api/shared-computers" && !path.startsWith("/api/shared-computers/")) return PASS;
     if (method === "GET" && path === "/api/shared-computers" && deps.enabled()) {
       return json(res, 200, { computers: deps.computers.status(deps.principal(auth)), known: deps.computers.known(deps.principal(auth)) });
     }
     const link = LINK.exec(path);
-    if (link && method === "GET" && deps.enabled() && deps.links) {
+    if (link && method === "GET" && (deps.linkReady ? deps.linkReady() : (deps.enabled() || homeLink())) && deps.links) {
       const pending = deps.upgrades.pending(req);
       if (!pending) return json(res, 426, { error: "WebSocket upgrade required" });
       if (auth.kind !== "session") return json(res, 403, { error: "Pair this desktop first" });
@@ -49,19 +54,33 @@ export function createSharedComputerRoutes(deps: {
       res.detachSocket(pending.socket);
       return;
     }
-    if (method !== "POST" || path === "/api/shared-computers" || !deps.enabled()) return PASS;
+    if (method !== "POST" || path === "/api/shared-computers" || (!deps.enabled() && !homeLink())) return PASS;
     if (auth.kind !== "session") return json(res, 403, { error: "Pair this desktop first" });
     if (!/^application\/json\b/i.test(String(req.headers["content-type"] ?? ""))) return json(res, 415, { error: "JSON required" });
     const body = await readBody(req, 4_000_000);
+    const secret = String(req.headers["x-omb-computer-secret"] ?? "");
+    // Home connection does not turn on computer sharing. The 404 below would hide this connect, so the internet-only
+    // registration is answered first. Terminal, screen, Chrome and folders stay refused.
+    if (path === "/api/shared-computers/connect" && !deps.enabled() && homeLink()) {
+      if (!deps.sessionLive(auth.session.id)) return json(res, 401, { error: "Session ended" });
+      const parsed = sharedComputerRegistration.safeParse(body);
+      if (!parsed.success) return json(res, 400, { error: "Invalid computer registration" });
+      const registration = parsed.data;
+      if (registration.terminal || registration.computer || registration.chrome === true || registration.folders.length > 0 || registration.internet !== true) {
+        return json(res, 403, { error: "This server accepts the paired computer's connection only" });
+      }
+      if (registration.environmentId !== deps.environmentId) return json(res, 409, { error: "Workspace identity changed. Pair again before sharing this computer." });
+      deps.computers.register(registration, { session: auth.session.id, person: deps.cloudHomeLender ?? deps.personKey(auth.session) }, secret);
+      return json(res, 200, { ok: true });
+    }
     if (!deps.enabled()) return json(res, 404, { error: `no route: ${method} ${path}` });
     if (!deps.sessionLive(auth.session.id)) return json(res, 401, { error: "Session ended" });
-    const secret = String(req.headers["x-omb-computer-secret"] ?? "");
     if (path === "/api/shared-computers/connect") {
       const parsed = sharedComputerRegistration.safeParse(body);
       if (!parsed.success) return json(res, 400, { error: "Invalid computer registration" });
       const registration = parsed.data;
       if (registration.environmentId !== deps.environmentId) return json(res, 409, { error: "Workspace identity changed. Pair again before sharing this computer." });
-      if (deps.cloudHomeLender && !auth.scopes.includes("admin")) return json(res, 403, { error: "Only your own computers can be shared with the Cloud. On this computer, choose Open the Cloud in Settings → MausBot Cloud first." });
+      if (deps.cloudHomeLender && !auth.scopes.includes("admin")) return json(res, 403, { error: "Only your own computers can be shared with the Cloud. On this computer, choose Open the Cloud in Settings → AI Office Bot Cloud first." });
       deps.computers.register(registration, { session: auth.session.id, person: deps.cloudHomeLender ?? deps.personKey(auth.session) }, secret);
       return json(res, 200, { ok: true });
     }

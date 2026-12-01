@@ -54,7 +54,7 @@ export function BuiltInBrowserRow() {
   );
 }
 
-/** browserEngine.engine: the bots' browsers run on OpenMausBot's own Chrome driver instead of agent-browser. */
+/** browserEngine.engine: the bots' browsers run on AI Office Bot's own Chrome driver instead of agent-browser. */
 export function NewBrowserSettings() {
   const { state, dispatch } = useStore();
   const on = state.config?.browserEngine?.engine === "chrome";
@@ -88,6 +88,57 @@ export function NewBrowserSettings() {
         <Switch
           checked={on}
           aria-label={t("settings.experimental.newBrowserAria")}
+          disabled={saving}
+          onClick={() => void toggle()}
+          className="disabled:cursor-wait disabled:opacity-50"
+        />
+      </div>
+      {error ? <p role="alert" className="mt-2 text-[12px] text-danger">{error}</p> : null}
+    </div>
+  );
+}
+
+/** browserEngine.egress.home: public sites leave through the computer that paired with this server. */
+export function HomeConnectionSettings() {
+  const { state, dispatch } = useStore();
+  const egress = state.config?.browserEngine?.egress;
+  const on = egress?.home?.on === true;
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  const toggle = async () => {
+    if (saving) return;
+    setSaving(true);
+    setError("");
+    const next = !on;
+    const savedEgress = {
+      ...(egress?.allow ? { allow: egress.allow } : {}),
+      ...(egress?.localNetwork !== undefined ? { localNetwork: egress.localNetwork } : {}),
+      home: { on: next },
+    };
+    try {
+      const config: ConfigStatus = await api("/api/config", {
+        method: "PATCH",
+        body: JSON.stringify({ browserEngine: { egress: savedEgress } }),
+      });
+      dispatch({ type: "configStatus", config });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : t("settings.experimental.error"));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="mt-4 border-t border-hairline/30 pt-4" data-testid="home-connection-settings">
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <div className="text-[14px] font-medium text-ink">{t("settings.experimental.homeLink")}</div>
+          <div className="mt-0.5 text-[12px] leading-relaxed text-ink-secondary">{t("settings.experimental.homeLinkDetail")}</div>
+        </div>
+        <Switch
+          checked={on}
+          aria-label={t("settings.experimental.homeLinkAria")}
           disabled={saving}
           onClick={() => void toggle()}
           className="disabled:cursor-wait disabled:opacity-50"

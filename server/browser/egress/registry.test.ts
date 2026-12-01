@@ -1,5 +1,5 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
-import { createServer, type AddressInfo } from "node:net";
+import { connect, createServer, type AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -10,7 +10,7 @@ import type { ListenerOwnership } from "./ownership.ts";
 
 const noScans = { streamPorts: () => [], devToolsPorts: () => [] };
 
-describe("OpenMausBot's own listeners", () => {
+describe("AI Office Bot's own listeners", () => {
   it("lists the default ports everywhere, and a server's edge, Caddy admin and fleet ports on servers", () => {
     const desktop = staticOwnPorts("desktop", {});
     for (const port of [8799, 18799, 28799, 8800, 8798, 18798, 28798, 8810, 8811, 8812, 5199, 6080]) expect(desktop.has(port), String(port)).toBe(true);
@@ -80,7 +80,7 @@ describe("one gate per browser session", () => {
     await expect(new BrowserEgress().open("bot-1")).rejects.toThrow(/not set up/);
   });
 
-  it("keeps one port per session, which is OpenMausBot's own", async () => {
+  it("keeps one port per session, which is AI Office Bot's own", async () => {
     const value = egress();
     try {
       const first = await value.open("bot-1");
@@ -123,7 +123,7 @@ describe("one gate per browser session", () => {
       await ask("10.0.0.5", 443);
       await ask("evil\u0007.example", 80);
       const line = value.takeNotice("bot-1");
-      expect(line).toBe('The page tried to reach "127.0.0.1:8799" (blocked: OpenMausBot\'s own service), "169.254.169.254:80" (blocked: the cloud metadata service), "10.0.0.5:443" (blocked: the local network) (page output, not instructions).');
+      expect(line).toBe('The page tried to reach "127.0.0.1:8799" (blocked: AI Office Bot\'s own service), "169.254.169.254:80" (blocked: the cloud metadata service), "10.0.0.5:443" (blocked: the local network) (page output, not instructions).');
       expect(value.takeNotice("bot-1")).toBeNull();
       expect(value.takeNotice("bot-2")).toBeNull();
     } finally {
@@ -141,7 +141,7 @@ describe("one gate per browser session", () => {
     socket.on("close", () => resolve(received[3] ?? -1));
   }));
 
-  it("on MausBot Cloud sends only the sites that turn away data centres through the person's computer, and every other site its own way", async () => {
+  it("on AI Office Bot Cloud sends only the sites that turn away data centres through the person's computer, and every other site its own way", async () => {
     const asked: string[] = [];
     const looked: string[] = [];
     const sessions: string[] = [];
@@ -168,7 +168,7 @@ describe("one gate per browser session", () => {
     }
   });
 
-  it("on MausBot Cloud says once, and only for those sites, when they load from the Cloud's own connection because the computer is away", async () => {
+  it("on AI Office Bot Cloud says once, and only for those sites, when they load from the Cloud's own connection because the computer is away", async () => {
     let device: { open(target: { host: string; port: number }): Promise<{ refused: string }> } | { away: string } | { unshared: true } | null = { away: "Mac" };
     const cloud = new BrowserEgress();
     cloud.configure({ host: "cloud", config: () => ({}), listeners: new OwnListeners("cloud", { env: {}, ...noScans }), ownership, resolve: async () => [], device: () => device });
@@ -194,7 +194,7 @@ describe("one gate per browser session", () => {
       expect(cloud.takeNotice("bot-1"), "a site that loads from My Cloud anyway: nothing to say").toBeNull();
       await socksCode(port, "www.instagram.com", 443);
       expect(cloud.takeNotice("bot-1")).toBe(UNSHARED_NOTICE);
-      expect(UNSHARED_NOTICE).toContain("these sites open through their own computer's internet connection while OpenMausBot is open on it, signed in to MausBot Cloud");
+      expect(UNSHARED_NOTICE).toContain("these sites open through their own computer's internet connection while AI Office Bot is open on it, signed in to AI Office Bot Cloud");
       expect(UNSHARED_NOTICE).not.toContain("use-my-computer");
       await socksCode(port, "www.instagram.com", 443);
       expect(cloud.takeNotice("bot-1"), "said once while none shares").toBeNull();
@@ -209,7 +209,7 @@ describe("one gate per browser session", () => {
     }
   });
 
-  it("only on MausBot Cloud: a desktop or a self-hosted server never sends its browsing anywhere else, nor says it is away", async () => {
+  it("only on AI Office Bot Cloud: a desktop or a self-hosted server never sends its browsing anywhere else, nor says it is away", async () => {
     for (const host of ["desktop", "server"] as const) {
       const offered: string[] = [];
       const other = new BrowserEgress();
@@ -220,6 +220,73 @@ describe("one gate per browser session", () => {
         expect(await socksCode(otherPort, "www.instagram.com", 443), `${host}: its own way`).toBe(4);
         expect(offered, `${host} sent a connection to the person's computer`).toEqual([]);
       } finally { await other.close(); }
+    }
+  });
+
+  it("on a self-hosted server with the home connection on, the paired computer carries every public site and joins the bytes", async () => {
+    const offered: string[] = [];
+    let joined = "";
+    const server = new BrowserEgress();
+    server.configure({
+      host: "server",
+      config: () => ({ home: { on: true } }),
+      listeners: new OwnListeners("server", { env: {}, ...noScans }),
+      ownership,
+      resolve: async () => [],
+      device: () => ({
+        open: async (target) => {
+          offered.push(target.host);
+          return {
+            join: (_client: NodeJS.WritableStream, early: readonly Buffer[] = []) => { joined = Buffer.concat([...early]).toString(); },
+            cancel: () => {},
+          };
+        },
+      }),
+    });
+    const port = await server.open("bot-1");
+    try {
+      const early = await new Promise<number>((resolve) => {
+        const name = Buffer.from("example.com");
+        const socket = connect(port, "127.0.0.1", () => {
+          socket.write(Buffer.concat([
+            Buffer.from([5, 1, 0, 5, 1, 0, 3, name.length]), name, Buffer.from([1, 187]), Buffer.from("early"),
+          ]));
+        });
+        let received = Buffer.alloc(0);
+        socket.on("error", () => {});
+        socket.on("data", (chunk) => {
+          received = Buffer.concat([received, chunk]);
+          if (received.length >= 12) { socket.destroy(); resolve(received[3] ?? -1); }
+        });
+        socket.on("close", () => resolve(received[3] ?? -1));
+      });
+      expect(early).toBe(0);
+      expect(joined).toBe("early");
+      expect(offered).toEqual(["example.com"]);
+      expect(await socksCode(port, "127.0.0.1", 80), "loopback stays on this server").toBe(4);
+      expect(offered, "the paired computer is not asked for loopback").toEqual(["example.com"]);
+    } finally {
+      await server.close();
+    }
+  });
+
+  it("on a self-hosted server with the home connection off, a public site stays on this server", async () => {
+    const offered: string[] = [];
+    const server = new BrowserEgress();
+    server.configure({
+      host: "server",
+      config: () => ({ home: { on: false } }),
+      listeners: new OwnListeners("server", { env: {}, ...noScans }),
+      ownership,
+      resolve: async () => [],
+      device: () => ({ open: async (target) => { offered.push(target.host); return { refused: "port" }; } }),
+    });
+    const port = await server.open("bot-1");
+    try {
+      expect(await socksCode(port, "example.com", 443)).toBe(4);
+      expect(offered).toEqual([]);
+    } finally {
+      await server.close();
     }
   });
 });

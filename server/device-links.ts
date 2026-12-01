@@ -84,9 +84,18 @@ export class DeviceLinks {
 
   /** The newest open link of `person`'s computers that lends its internet connection, or null. */
   route(person: string): DeviceRoute | null {
+    return this.#wayOut((link) => link.computer.person === person && link.computer.internet);
+  }
+
+  /** The newest paired computer lending its internet connection, on a server that has one pairing. */
+  anyInternet(): DeviceRoute | null {
+    return this.#wayOut((link) => link.computer.internet);
+  }
+
+  #wayOut(match: (link: Link) => boolean): DeviceRoute | null {
     let newest: Link | null = null;
     for (const link of this.#links.values()) {
-      if (link.computer.person !== person || !link.computer.internet || link.ws.readyState !== link.ws.OPEN || !link.computer.live()) continue;
+      if (!match(link) || link.ws.readyState !== link.ws.OPEN || !link.computer.live()) continue;
       if (!newest || link.since > newest.since) newest = link;
     }
     const chosen = newest;
