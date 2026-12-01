@@ -640,10 +640,10 @@ describe("VPS computer", () => {
       "-e",
       "CUA_DRIVER_RS_TELEMETRY_ENABLED=0",
       vpsContainerName(BOT_ID),
-      "/usr/local/libexec/ai-office-bot/cua-driver",
+      "/usr/local/libexec/openmausbot/cua-driver",
       "mcp",
       "--socket",
-      "/run/user/1000/ai-office-bot-cua.sock",
+      "/run/user/1000/openmausbot-cua.sock",
     ]);
   });
 
