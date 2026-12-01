@@ -1465,7 +1465,7 @@ type DesktopPrivateMessage = BrowserCleanupWireRequest | import("./login-handoff
   botId: string;
   held: true;
 } | {
-  type: "ai-office-bot:phone-secret-save";
+  type: "openmausbot:phone-secret-save";
   requestId: string;
   target: string;
   value: string;
