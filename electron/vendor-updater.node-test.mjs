@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
+import childProcess, { spawn, spawnSync } from "node:child_process";
 import { EventEmitter } from "node:events";
 import {
   existsSync,
@@ -7,6 +7,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -88,7 +89,25 @@ test("the patch fails closed when upstream's shape moves", () => {
   }
 });
 
+// The AppImage installer runs only on Linux and shells out to `mv`, which Windows does not ship. On Windows the vendored
+// call gets `mv -f`'s same-filesystem behaviour from Node; elsewhere the real `mv` runs.
+function provideMvOnWindows(t) {
+  if (process.platform !== "win32") return;
+  const execFileSync = childProcess.execFileSync;
+  childProcess.execFileSync = (file, args, ...rest) => {
+    if (file !== "mv") return execFileSync(file, args, ...rest);
+    assert.equal(args.length, 3);
+    assert.equal(args[0], "-f");
+    renameSync(args[1], args[2]);
+    return Buffer.alloc(0);
+  };
+  t.after(() => {
+    childProcess.execFileSync = execFileSync;
+  });
+}
+
 test("the shipped installer replaces the AppImage and queues its original path for relaunch", (t) => {
+  provideMvOnWindows(t);
   let relaunched = null;
   let relaunchEnvironment = null;
   const electron = { app: { relaunch(options) {
@@ -145,6 +164,7 @@ test("the shipped installer replaces the AppImage and queues its original path f
 });
 
 test("a rejected AppImage relaunch is reported without quitting the desktop", (t) => {
+  provideMvOnWindows(t);
   const electron = { app: { relaunch: () => false }, autoUpdater: new EventEmitter() };
   const load = Module._load;
   Module._load = (request, ...rest) => request === "electron" ? electron : load(request, ...rest);
@@ -185,6 +205,7 @@ test("a rejected AppImage relaunch is reported without quitting the desktop", (t
 });
 
 test("the running AppImage is never removed before its replacement is in place", (t) => {
+  provideMvOnWindows(t);
   const electron = { app: {}, autoUpdater: new EventEmitter() };
   const load = Module._load;
   Module._load = (request, ...rest) => (request === "electron" ? electron : load(request, ...rest));
