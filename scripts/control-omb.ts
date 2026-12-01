@@ -2,7 +2,7 @@
 // The ai-office-bot headless verbs for verifying an isolated fixture. A verb that
 // changes something never runs on a server it merely found.
 import { spawn, type ChildProcess } from "node:child_process";
-import { closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import { closeSync, copyFileSync, existsSync, linkSync, mkdirSync, mkdtempSync, openSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -128,6 +128,28 @@ export interface VerificationServer {
   close(): Promise<void>;
 }
 
+const fixtureNodeBinDir = (dataDir: string): string => join(dataDir, "node-bin");
+
+/** The fixture's PATH: a folder holding only node. node's own folder is not enough, as global npm installs put the
+ * person's engine CLIs beside it (Windows' installer, nvm). Call it before starting a server with that `dataDir`. */
+export function prepareFixtureNodeBin(dataDir: string): string {
+  const bin = fixtureNodeBinDir(dataDir);
+  const node = join(bin, process.platform === "win32" ? "node.exe" : "node");
+  mkdirSync(bin, { recursive: true });
+  if (existsSync(node)) return bin;
+  if (process.platform !== "win32") {
+    symlinkSync(process.execPath, node);
+    return bin;
+  }
+  // Windows symlinks need Developer Mode or elevation; a hard link needs neither but only works on one volume.
+  try {
+    linkSync(process.execPath, node);
+  } catch {
+    copyFileSync(process.execPath, node);
+  }
+  return bin;
+}
+
 /** A temporary home in `dataDir`, the fake engine's knobs from `parentEnv`, node
  * on PATH, and nothing else from the parent shell or this machine's CLIs. */
 export function verificationServerEnvironment(parentEnv: NodeJS.ProcessEnv, dataDir: string, port: number): NodeJS.ProcessEnv {
@@ -158,7 +180,7 @@ export function verificationServerEnvironment(parentEnv: NodeJS.ProcessEnv, data
     FAKE_CLAUDE_DUMP: join(dataDir, "fake-claude-dump.json"),
     // POSIX resolves the fake CLI's `#!/usr/bin/env node` shebang through PATH;
     // Windows resolves it through spawnCli without a shell.
-    PATH: dirname(process.execPath),
+    PATH: fixtureNodeBinDir(dataDir),
     // Without it the server also scans /opt/homebrew/bin, /usr/local/bin and the
     // login shell's PATH, finding a developer's own engine CLIs that CI lacks.
     OMB_TEST_SEALED_PATH: "1",
@@ -292,6 +314,7 @@ export async function launchVerificationServer(
   const fixtureTemp = join(dataDir, "tmp");
   const fixtureDumpPath = join(dataDir, "fake-claude-dump.json");
   mkdirSync(fixtureTemp, { recursive: true });
+  prepareFixtureNodeBin(dataDir);
   const evidenceDir = join(tmpdir(), "ai-office-bot-verification-evidence");
   mkdirSync(evidenceDir, { recursive: true });
   const logPath = join(evidenceDir, `server-${Date.now()}-${process.pid}.log`);
