@@ -254,7 +254,7 @@ describe("one gate per browser session", () => {
         });
         let received = Buffer.alloc(0);
         socket.on("error", () => {});
-        socket.on("data", (chunk) => {
+        socket.on("data", (chunk: Buffer) => {
           received = Buffer.concat([received, chunk]);
           if (received.length >= 12) { socket.destroy(); resolve(received[3] ?? -1); }
         });
