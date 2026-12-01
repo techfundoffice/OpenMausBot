@@ -140,7 +140,7 @@ await build({
   target: "node20",
   format: "esm",
   banner: {
-    js: 'import { createRequire as __ai-office-botCreateRequire } from "node:module"; const require = __ai-office-botCreateRequire(import.meta.url);',
+    js: 'import { createRequire as __aiOfficeBotCreateRequire } from "node:module"; const require = __aiOfficeBotCreateRequire(import.meta.url);',
   },
   outfile: bundle,
   logLevel: "silent",
