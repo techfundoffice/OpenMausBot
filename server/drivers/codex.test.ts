@@ -201,13 +201,13 @@ describe("CodexDriver turns (fake app-server)", () => {
     const before = seen.calls.filter((call: { method: string }) => call.method === "turn/start").length;
     expect(before).toBe(1);
     expect(Object.keys(seen.calls.find((call: { method: string }) => call.method === "thread/start").params.config.mcp_servers)).toEqual(["notes_ai-office-bot"]);
-    expect(seen.calls.find((call: { method: string }) => call.method === "thread/start").params.config.mcp_servers.notes_aiOfficeBot.default_tools_approval_mode).toBe("prompt");
+    expect(seen.calls.find((call: { method: string }) => call.method === "thread/start").params.config.mcp_servers["notes_ai-office-bot"].default_tools_approval_mode).toBe("prompt");
     recorder.events.length = 0;
     await instance.adapter.sendTurn({ threadId: "scope-mcp", text: "Continue", resumeCursor: "old-session", toolScope: { allow: ["native:*", "mcp:notes:read"] }, integrations: { custom: { notes: { type: "sse", url: "https://example.test/notes", headers: {} } } } });
     await recorder.until((event) => event.type === "turn.completed");
     const restored = JSON.parse(readFileSync(dump, "utf8"));
     expect(Object.keys(restored.calls.find((call: { method: string }) => call.method === "thread/resume").params.config.mcp_servers)).toEqual(["notes_ai-office-bot"]);
-    expect(restored.calls.find((call: { method: string }) => call.method === "thread/resume").params.config.mcp_servers.notes_aiOfficeBot.default_tools_approval_mode).toBe("prompt");
+    expect(restored.calls.find((call: { method: string }) => call.method === "thread/resume").params.config.mcp_servers["notes_ai-office-bot"].default_tools_approval_mode).toBe("prompt");
   });
 
   it("still mounts its own copy of a config.toml server when a tool selection switches config.toml's off", async () => {
