@@ -13,7 +13,7 @@ import {
 } from "./data-dir-lease.mjs";
 
 const MODULE_URL = new URL("./data-dir-lease.mjs", import.meta.url).href;
-const LEASE_NAME = "ai-office-bot-server.lease";
+const LEASE_NAME = "openmausbot-server.lease";
 const roots = [];
 
 function temporaryDirectory(name = "data") {
@@ -313,7 +313,7 @@ test("a foreign-host owner fails closed and identifies the preserved lease recor
 
 test("a foreign-host delegated child fails closed and identifies its preserved lease record", () => {
   const { dataDir } = temporaryDirectory();
-  const childLeasePath = path.join(dataDir, ".ai-office-bot-server-child", LEASE_NAME);
+  const childLeasePath = path.join(dataDir, ".openmausbot-server-child", LEASE_NAME);
   const child = {
     version: 1,
     pid: process.pid,
@@ -505,7 +505,7 @@ test("a delegated child from an earlier boot cannot block a new parent", (t) => 
   const { dataDir } = temporaryDirectory();
   const current = recordWrittenByThisProcess(dataDir);
   if (current.boot === null) return t.skip("no boot identity on this platform");
-  const childPath = path.join(dataDir, ".ai-office-bot-server-child", LEASE_NAME);
+  const childPath = path.join(dataDir, ".openmausbot-server-child", LEASE_NAME);
   mkdirSync(path.dirname(childPath));
   writeFileSync(childPath, JSON.stringify({ ...current, boot: randomUUID() }));
 
@@ -534,7 +534,7 @@ test("a delegated child this computer left under its old hostname cannot block a
   const { dataDir } = temporaryDirectory();
   const current = recordWrittenByThisProcess(dataDir);
   if (current.boot === null) return t.skip("no boot identity on this platform");
-  const childPath = path.join(dataDir, ".ai-office-bot-server-child", LEASE_NAME);
+  const childPath = path.join(dataDir, ".openmausbot-server-child", LEASE_NAME);
   mkdirSync(path.dirname(childPath));
   writeFileSync(childPath, JSON.stringify({ ...current, host: renamedHost(current), pid: await exitedPid(), token: randomUUID() }));
 
@@ -559,7 +559,7 @@ test("a lease under another name from another boot still fails closed, and says 
   assert.deepEqual(JSON.parse(readFileSync(leasePath, "utf8")), planted);
   rmSync(leasePath);
 
-  const childPath = path.join(dataDir, ".ai-office-bot-server-child", LEASE_NAME);
+  const childPath = path.join(dataDir, ".openmausbot-server-child", LEASE_NAME);
   mkdirSync(path.dirname(childPath));
   writeFileSync(childPath, JSON.stringify({ ...current, ...foreign }));
   assert.throws(() => acquireDataDirLease(dataDir), (error) => {
@@ -700,7 +700,7 @@ test("on request, the lease, delegated child and recovery record another machine
   const current = recordWrittenByThisProcess(dataDir);
   const foreign = { ...otherMachine(current), pid: await exitedPid(), token: randomUUID() };
   const leasePath = plantOwner(dataDir, foreign);
-  const childPath = path.join(dataDir, ".ai-office-bot-server-child", LEASE_NAME);
+  const childPath = path.join(dataDir, ".openmausbot-server-child", LEASE_NAME);
   mkdirSync(path.dirname(childPath));
   writeFileSync(childPath, JSON.stringify({ ...current, ...foreign, token: randomUUID() }));
   const reaperPath = path.join(dataDir, `${LEASE_NAME}.reap-${foreign.token}`);

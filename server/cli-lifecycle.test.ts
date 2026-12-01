@@ -196,7 +196,7 @@ describe("CLI startup lifecycle", () => {
 
   it("reopens a matching desktop workspace even when its server PID differs from the lease owner", async () => {
     writeFileSync(join(dataDir, "environment-id"), workspaceId);
-    writeFileSync(join(dataDir, "ai-office-bot-server.lease"), JSON.stringify({
+    writeFileSync(join(dataDir, "openmausbot-server.lease"), JSON.stringify({
       version: 1, pid: process.pid, host: hostname(), token: workspaceId, createdAt: Date.now(),
     }));
     vi.stubEnv("OMB_DATA_DIR", process.env.OMB_DATA_DIR);
@@ -271,9 +271,9 @@ describe("CLI startup lifecycle", () => {
     const code = "ABCD-EFGH-JKLM";
     const expiresAt = Date.now() + 300_000;
     const pairingUrl = `${origin}/pair#code=${code}`;
-    // A real server mints both encodings of one window; Android can only scan the ai-office-bot:// one.
+    // A real server mints both encodings of one window; Android can only scan the openmausbot:// one.
     const credential = `omb_pair_${"a".repeat(43)}`;
-    const inviteUrl = `ai-office-bot://pair?address=${encodeURIComponent(origin)}&token=${credential}&name=fixture`;
+    const inviteUrl = `openmausbot://pair?address=${encodeURIComponent(origin)}&token=${credential}&name=fixture`;
     let healthRequests = 0;
     const fetcher = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
       const address = String(url);

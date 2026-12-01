@@ -9,6 +9,7 @@ import test from "node:test";
 import vm from "node:vm";
 import { switchLocalEnvironment } from "./environment-switch.mjs";
 import { createServerSupervisor } from "./server-supervisor.mjs";
+import { DATA_DIR_NAME, LEGACY_DATA_DIR_NAME } from "./data-dir.mjs";
 
 const require = createRequire(import.meta.url);
 const env = require("./environments.cjs");
@@ -251,6 +252,8 @@ function runForget(state) {
     AbortSignal,
     remoteMicrophoneRefused: new Set(),
     desktopDataDir: () => "/Users/me/.ai-office-bot",
+    DATA_DIR_NAME,
+    LEGACY_DATA_DIR_NAME,
     slog: () => {},
     session: { defaultSession: { fetch: async () => ({ ok: true }), clearStorageData: async () => {} } },
   };

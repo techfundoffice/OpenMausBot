@@ -4,8 +4,8 @@ import { existsSync, linkSync, mkdirSync, readdirSync, readFileSync, readlinkSyn
 import { hostname, uptime } from "node:os";
 import { join } from "node:path";
 
-const LEASE_NAME = "ai-office-bot-server.lease";
-const DELEGATED_CHILD_DIR = ".ai-office-bot-server-child";
+const LEASE_NAME = "openmausbot-server.lease";
+const DELEGATED_CHILD_DIR = ".openmausbot-server-child";
 // Internal parent-to-child capability, obtained only from utilityServerLeaseEnvironment(); never public configuration.
 const CHILD_LEASE_ENV = "AI_OFFICE_BOT_INTERNAL_DATA_DIR_LEASE";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;

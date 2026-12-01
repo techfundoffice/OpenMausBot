@@ -10,7 +10,7 @@ import { join } from "node:path";
 
 import { secretForms } from "./login-store.ts";
 import { HELD_SECRET_MASK } from "./redact.ts";
-import { inSecretFolder, SECRET_FOLDER } from "./secret-folder.ts";
+import { inSecretFolder, SECRET_FOLDER, SECRET_FOLDERS } from "./secret-folder.ts";
 
 export { inSecretFolder, SECRET_FOLDER };
 /** From saving: room for a resume queued behind other work and the tool call after it, short enough that a ref the bot
@@ -197,8 +197,7 @@ export class SecretVault {
    * `savedAt` reads the card, so touching a file never keeps it longer. */
   sweep(bases: readonly string[], savedAt: (threadId: string, messageId: string) => number | null, threadExists: (threadId: string) => boolean): void {
     const now = this.now();
-    for (const base of bases) {
-      const folder = join(base, SECRET_FOLDER);
+    for (const folder of bases.flatMap((base) => SECRET_FOLDERS.map((name) => join(base, name)))) {
       let names: string[];
       try {
         const info = lstatSync(folder);

@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpath
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { createCloudFilesService } from "./cloud-sync.mjs";
+import { createCloudFilesService, outputsFolder } from "./cloud-sync.mjs";
 import { fakeCloud } from "./fixtures/cloud-sync-fake-cloud.mjs";
 
 const AT = new Date(2026, 9, 15, 12).getTime();
@@ -155,4 +155,12 @@ test("bots' work from now on comes to Documents/AI Office Bot/<bot>/<conversatio
   s.cloud.put(recent.id, "more.md", "later");
   await s.service.pass();
   assert.equal(existsSync(join(owl, "Q3- plan-", "more.md")), false);
+});
+
+test("Cloud bots' work keeps going to an existing Documents/MausBot until Documents/AI Office Bot exists", () => {
+  const seen = new Set([join("/docs", "MausBot")]);
+  assert.equal(outputsFolder("/docs", dir => seen.has(dir)), join("/docs", "MausBot"));
+  seen.add(join("/docs", "AI Office Bot"));
+  assert.equal(outputsFolder("/docs", dir => seen.has(dir)), join("/docs", "AI Office Bot"));
+  assert.equal(outputsFolder("/empty", () => false), join("/empty", "AI Office Bot"));
 });

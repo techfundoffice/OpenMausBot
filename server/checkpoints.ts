@@ -27,6 +27,7 @@ const EXCLUDES = `# AI Office Bot checkpoint excludes — never snapshotted
 .svn/
 .hg/
 .ai-office-bot-secrets/
+.openmausbot-secrets/
 node_modules/
 bower_components/
 .pnpm-store/
