@@ -79,9 +79,9 @@ describe("the sidebar tiles", () => {
       key: name, shiftKey: false, preventDefault: vi.fn(), currentTarget: { getBoundingClientRect: () => ({ left: 10, top: 20, width: 94, height: 92 }) },
     } as unknown as KeyboardEvent);
     key("Enter");
-    expect(dispatch).toHaveBeenCalledWith({ type: "select", id: "aiOfficeBot" });
+    expect(dispatch).toHaveBeenCalledWith({ type: "select", id: "ai-office-bot" });
     key("ContextMenu");
-    expect(onMenu).toHaveBeenCalledWith({ botId: "aiOfficeBot", x: 57, y: 66 });
+    expect(onMenu).toHaveBeenCalledWith({ botId: "ai-office-bot", x: 57, y: 66 });
   });
 });
 

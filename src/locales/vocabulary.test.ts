@@ -10,7 +10,9 @@ import { locales } from "./index";
 
 const RETIRED: ReadonlyArray<readonly [string, RegExp, string]> = [
   ["OMB Cloud", /OMB Cloud/i, "AI Office Bot Cloud"],
-  ["AI Office Bot Cloud", /AI Office Bot Cloud/i, "AI Office Bot Cloud"],
+  ["OpenMausBot Cloud", /OpenMausBot Cloud/i, "AI Office Bot Cloud"],
+  ["MausBot Cloud", /\bMausBot Cloud/i, "AI Office Bot Cloud"],
+  ["MausBot Pro", /MausBot Pro\b/, "AI Office Bot Cloud"],
   ["AI Office Bot Pro", /AI Office Bot Pro\b/, "AI Office Bot Cloud"],
   // \b before "_" fails, so environment names such as OMB_PUBLIC_IPV4 pass.
   ["OMB", /\bOMB\b/, "AI Office Bot"],
@@ -137,7 +139,7 @@ describe("one name per thing", () => {
   });
 
   it("the public docs name AI Office Bot Cloud and the Cloud as the app does", () => {
-    const names = new Set(["OMB Cloud", "AI Office Bot Cloud", "AI Office Bot Pro", "Connect to my Cloud", "your Cloud", "my Cloud"]);
+    const names = new Set(["OMB Cloud", "OpenMausBot Cloud", "MausBot Cloud", "MausBot Pro", "AI Office Bot Pro", "Connect to my Cloud", "your Cloud", "my Cloud"]);
     const cloudNames = RETIRED.filter(([word]) => names.has(word));
     const pages = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
       const path = join(dir, name);
@@ -171,7 +173,8 @@ describe("one name per thing", () => {
 
   it("the check catches each retired word, and lets own-key Boat and env names through", () => {
     for (const bad of [
-      "Sign in to OMB Cloud", "Sign in to AI Office Bot Cloud", "Get AI Office Bot Pro", "AI Office Bot Pro plans",
+      "Sign in to OMB Cloud", "Sign in to OpenMausBot Cloud", "Sign in to MausBot Cloud", "Get OpenMausBot Pro", "MausBot Pro plans",
+      "AI Office Bot Pro plans",
       "restart OMB", "Cloud box", "Hosted desktop", "Run it in its cloud VM", "Boat cloud runner",
       "Open your Cloud dashboard", "Connect to my Cloud", "Your Cloud is ready", "Let my Cloud use this Mac",
       "Local (this computer)", "Choose Cloud to wake", "Auto, Cloud or Browser", "including one from T3",
