@@ -1,6 +1,5 @@
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -35,7 +34,9 @@ const botsNow = async () => json(await cli(["bots", "--json"])).bots as any[];
 beforeAll(async () => {
   // A port range of its own (19975-19999), and a scripted fake engine.
   session = await launchVerificationServer({ ...process.env, OMB_TEST_PORTS: "19975-19999" }, undefined, undefined, undefined, undefined, { scripted: true });
-  dir = mkdtempSync(join(tmpdir(), "omb-headless-cli-"));
+  // Inside the fixture's home: a Claude bot's project skills are read from its folder up to home, and on Windows the
+  // system temp folder sits inside the person's real profile, whose own .claude/skills would join every bot's list.
+  dir = mkdtempSync(join(session.info.dataDir, "headless-cli-"));
 }, 60_000);
 
 afterAll(async () => {
