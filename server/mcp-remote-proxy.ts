@@ -26,6 +26,7 @@ import {
   plainHttpProxyFetch,
   remoteMcpSpec,
 } from "./mcp-http.ts";
+import { exitAfterFlush } from "./exit.ts";
 import { APP_ONLY_REFUSAL, AppObserver, REMOTE_MCP_APPS_ENV, UI_EXTENSION, modelVisible, parseAppMount } from "./mcp-app-observer.ts";
 import { lenientToolValidator, schemaProblems } from "./mcp-schema-validator.ts";
 import { fitToolListResult } from "./mcp-tool-schema.ts";
@@ -358,7 +359,7 @@ async function shutdown(): Promise<void> {
   closed.abort();
   await Promise.allSettled(tasks);
   await client.close();
-  process.exit(0);
+  exitAfterFlush(0);
 }
 input.on("close", () => { void shutdown(); });
 process.on("SIGTERM", () => { void shutdown(); });
