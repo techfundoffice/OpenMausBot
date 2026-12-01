@@ -50,7 +50,7 @@ The product survey is in "Real products" below. Facts that could not be verified
 ## Decisions
 
 1. **One wire kind, `app`, for bot HTML and MCP apps.** Both are HTML in a sandboxed frame with a host bridge. Their differences sit in `source` and in which bridge methods are on. One renderer per platform, one document route, one test suite.
-2. **The bridge speaks MCP Apps for both sources.** Bot HTML gets a tiny injected helper (`window.ai-office-bot`) that is itself a standard View, so the host has one protocol. A bot can also paste an SDK-built view into `show_html` and it works.
+2. **The bridge speaks MCP Apps for both sources.** Bot HTML gets a tiny injected helper (`window.aiOfficeBot`) that is itself a standard View, so the host has one protocol. A bot can also paste an SDK-built view into `show_html` and it works.
 3. **Implement the host side by hand, in one shared TypeScript module, not the official `AppBridge`.**
    - The subset we answer is small (about 12 methods).
    - The rules that matter to us (engagement gating, rate limits, method allowlist) live in that router, and must be the same on all three platforms.
@@ -156,7 +156,7 @@ Storage: `server/app-docs.ts` keeps documents content-addressed under `DATA_DIR/
 Two tools join the agents catalog in `server/drivers/agents-app-tools.ts`, spread into `TOOL_DEFINITIONS`, carried by `agents-call-cards.ts` to `POST /api/internal/options-card` with `tool: "show_html" | "update_html"`, and stored by `createAgentCard` → `server/chat-apps.ts`. `server/index.ts` is unchanged. The descriptions below are sent on every turn and pinned by `agents-catalog-wire.test.ts`:
 
 - `show_html({ html, title, height?, fallback_text? })` returns `Shown as app <messageId>. To change it, call update_html with app_id "<messageId>".`
-  > Show a small self-contained web page inline in this chat: an interactive mini app, a game, a chart or visualization, a calculator, a formatted report. For forms and choices use show_widget instead, and for plain data a markdown table. `html` is one HTML document (a fragment is wrapped) with inline style and script. It runs in a locked sandbox: no network requests (fetch, XHR and WebSockets fail), no cookies or storage, no popups, no form posts. Scripts, styles and fonts load only from cdnjs.cloudflare.com, cdn.jsdelivr.net, unpkg.com and Google Fonts; images must be inline data: URLs or come from those CDNs. Embed the data you need. The page sizes itself to its content, up to about 640px tall. Use the CSS variables --color-text-primary, --color-background-primary, --color-border-primary and --font-sans so it matches the person's theme. In the page, ai-office-bot.send(text) sends text as the person's next message (only after they click in the page), ai-office-bot.open(url) opens a link, and ai-office-bot.setContext(text) tells you what the person is looking at, with their next message. At most 256 KB. Never put secrets in it. Not available in rooms.
+  > Show a small self-contained web page inline in this chat: an interactive mini app, a game, a chart or visualization, a calculator, a formatted report. For forms and choices use show_widget instead, and for plain data a markdown table. `html` is one HTML document (a fragment is wrapped) with inline style and script. It runs in a locked sandbox: no network requests (fetch, XHR and WebSockets fail), no cookies or storage, no popups, no form posts. Scripts, styles and fonts load only from cdnjs.cloudflare.com, cdn.jsdelivr.net, unpkg.com and Google Fonts; images must be inline data: URLs or come from those CDNs. Embed the data you need. The page sizes itself to its content, up to about 640px tall. Use the CSS variables --color-text-primary, --color-background-primary, --color-border-primary and --font-sans so it matches the person's theme. In the page, aiOfficeBot.send(text) sends text as the person's next message (only after they click in the page), aiOfficeBot.open(url) opens a link, and aiOfficeBot.setContext(text) tells you what the person is looking at, with their next message. At most 256 KB. Never put secrets in it. Not available in rooms.
 - `update_html({ app_id, html, title? })`
   > Replace a page you showed with show_html, in place. `app_id` is the id show_html returned. The page reloads, so anything the person did in it is lost.
 
@@ -182,7 +182,7 @@ After the CSP meta, the server adds:
 The helper is a standard View. It sends `ui/initialize` and `ui/notifications/initialized`, reports `ui/notifications/size-changed` from a ResizeObserver, applies `hostContext.styles.variables` and `theme` on initialize and on `ui/notifications/host-context-changed`, answers `ui/resource-teardown`, and exposes:
 
 ```ts
-window.ai-office-bot = {
+window.aiOfficeBot = {
   send(text: string): Promise<void>,        // ui/message
   open(url: string): Promise<void>,         // ui/open-link
   setContext(text: string): Promise<void>,  // ui/update-model-context
@@ -362,7 +362,7 @@ The next message the person sends in that thread, on every path (start, steer, q
 --- end app context ---
 ```
 
-The block is marked delivered when the message is accepted. Bot HTML gets the same through `ai-office-bot.setContext`.
+The block is marked delivered when the message is accepted. Bot HTML gets the same through `aiOfficeBot.setContext`.
 
 ### Offline, signed out, removed
 
@@ -500,10 +500,10 @@ There is no Allow bar: a change outside Full access is declined by the server, w
 
 - One `WKWebView` per live frame. Configuration:
   - `websiteDataStore = .nonPersistent()`;
-  - `WKURLSchemeHandler` for `ai-office-bot-app://host/` serves only the bundled `app-host.html`; any other path is 404;
+  - `WKURLSchemeHandler` for `mausbot-app://host/` serves only the bundled `app-host.html`; any other path is 404;
   - `isInspectable` only in debug builds.
-- The host page's script and the `appHost` message handler live in their own `WKContentWorld("ai-office-bot-app-host")`: the user script runs at document start in the main frame only. The handler also rejects any message whose `frameInfo.isMainFrame` is false or whose `securityOrigin` is not `ai-office-bot-app://host`.
-- `WKNavigationDelegate` allows only the first load of `ai-office-bot-app://host/app-host.html` and `about:srcdoc` / `about:blank` subframe loads. Everything else is `.cancel`.
+- The host page's script and the `appHost` message handler live in their own `WKContentWorld("ai-office-bot-app-host")`: the user script runs at document start in the main frame only. The handler also rejects any message whose `frameInfo.isMainFrame` is false or whose `securityOrigin` is not `mausbot-app://host`.
+- `WKNavigationDelegate` allows only the first load of `mausbot-app://host/app-host.html` and `about:srcdoc` / `about:blank` subframe loads. Everything else is `.cancel`.
 - `WKUIDelegate`: `createWebViewWith` returns nil; media capture is denied; JS dialogs complete immediately.
 - `WKContentRuleList`, compiled per network set and cached by hash: block everything except `ai-office-bot-app:`, `data:`, `blob:`, `about:`, and `https://` URLs on `network.connect ∪ network.resources` (or the bot-HTML CDNs). This duplicates the CSP at the network layer.
 - Engagement: a `UITapGestureRecognizer` and a long-press recognizer with `cancelsTouchesInView = false` and simultaneous recognition. They push `engaged(at)` into the host page.
@@ -655,7 +655,7 @@ Tests:
 
 - happy-dom tests for the pool and the chrome;
 - an Electron security test that ports the probe in this spec (rules 1 to 6 and 8) against a real `AppDocument` from S2;
-- an isolated fixture run (`docs/verification/README.md`): a fake engine's `show_html` renders, `ai-office-bot.send` lands as a "Sent from" message and starts a turn, and `update_html` reloads in place.
+- an isolated fixture run (`docs/verification/README.md`): a fake engine's `show_html` renders, `aiOfficeBot.send` lands as a "Sent from" message and starts a turn, and `update_html` reloads in place.
 
 ### S4. Server: MCP Apps plumbing (AI Office Bot)
 

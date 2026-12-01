@@ -32,8 +32,8 @@ CUA supply-chain work is tracked in [issue #113](https://github.com/milind-soni/
 
 Choose one Ubuntu 24.04 x86_64 package from the latest release:
 
-- [Debian package (`AI Office Bot-amd64.deb`)](https://github.com/milind-soni/OpenMausBot/releases/latest/download/AI Office Bot-amd64.deb) — recommended; APT installs its desktop dependencies and configures the bundled bot browser's sandbox.
-- [Portable AppImage (`AI Office Bot.AppImage`)](https://github.com/milind-soni/OpenMausBot/releases/latest/download/AI Office Bot.AppImage) — does not install system files.
+- [Debian package (`AI-Office-Bot-amd64.deb`)](https://github.com/milind-soni/OpenMausBot/releases/latest/download/AI-Office-Bot-amd64.deb) — recommended; APT installs its desktop dependencies and configures the bundled bot browser's sandbox.
+- [Portable AppImage (`AI-Office-Bot.AppImage`)](https://github.com/milind-soni/OpenMausBot/releases/latest/download/AI-Office-Bot.AppImage) — does not install system files.
 - [SHA-256 checksums](https://github.com/milind-soni/OpenMausBot/releases/latest/download/SHA256SUMS-ubuntu-x64.txt)
 
 Versioned packages and previous releases remain available on the
@@ -49,7 +49,7 @@ Requirements for building from source:
 
 ```sh
 git clone https://github.com/milind-soni/OpenMausBot.git
-cd AI Office Bot
+cd OpenMausBot
 corepack enable
 pnpm install --frozen-lockfile
 pnpm package:linux
@@ -57,8 +57,8 @@ pnpm package:linux
 
 The build creates:
 
-- `release/AI Office Bot-<version>-amd64.deb`
-- `release/AI Office Bot-<version>-x86_64.AppImage`
+- `release/AI-Office-Bot-<version>-amd64.deb`
+- `release/AI-Office-Bot-<version>-x86_64.AppImage`
 
 The AppImage uses a static runtime and does not require the legacy `libfuse2` package.
 
@@ -67,7 +67,7 @@ The AppImage uses a static runtime and does not require the legacy `libfuse2` pa
 Install a downloaded Debian package with APT so its desktop dependencies are resolved:
 
 ```sh
-sudo apt install ./AI Office Bot-amd64.deb
+sudo apt install ./AI-Office-Bot-amd64.deb
 ```
 
 Then open **AI Office Bot** from the GNOME application launcher. To remove it:
@@ -79,11 +79,11 @@ sudo apt remove ai-office-bot
 The portable AppImage does not install system files:
 
 ```sh
-chmod +x release/AI Office Bot-*-x86_64.AppImage
-./release/AI Office Bot-*-x86_64.AppImage
+chmod +x release/AI-Office-Bot-*-x86_64.AppImage
+./release/AI-Office-Bot-*-x86_64.AppImage
 ```
 
-For a downloaded release AppImage, use `AI Office Bot.AppImage` in place of the versioned path above.
+For a downloaded release AppImage, use `AI-Office-Bot.AppImage` in place of the versioned path above.
 
 ### Updating
 
@@ -150,7 +150,7 @@ It also probes the login shell in the background. If a CLI still is not detected
 path before launching the app from a terminal and verify it there:
 
 ```sh
-OMB_EXTRA_PATH=/your/custom/bin ./release/AI Office Bot-*-x86_64.AppImage
+OMB_EXTRA_PATH=/your/custom/bin ./release/AI-Office-Bot-*-x86_64.AppImage
 ```
 
 Restart AI Office Bot after installing or signing in to a CLI.
@@ -276,8 +276,8 @@ open a new chooser. Cancelling or stopping sharing never causes an automatic sec
 Confirm the executable bit and architecture:
 
 ```sh
-chmod +x AI Office Bot-*-x86_64.AppImage
-file AI Office Bot-*-x86_64.AppImage
+chmod +x AI-Office-Bot-*-x86_64.AppImage
+file AI-Office-Bot-*-x86_64.AppImage
 ```
 
 Run it from a terminal once to collect the startup output. Do not install `libfuse2` just for this AppImage; the

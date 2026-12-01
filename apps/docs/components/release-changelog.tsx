@@ -2,8 +2,8 @@ import type { Components } from 'react-markdown';
 import ReactMarkdown from 'react-markdown';
 
 const RELEASE_REPOSITORIES = [
-  'milind-soni/AI Office Bot',
-  'milind-soni/ai-office-bot-releases',
+  'milind-soni/OpenMausBot',
+  'milind-soni/openmausbot-releases',
 ] as const;
 const RELEASES_PER_PAGE = 100;
 const MAX_RELEASE_PAGES = 10;
@@ -76,7 +76,7 @@ async function fetchPublishedReleases(repository: string): Promise<GitHubRelease
       const response = await fetch(endpoint, {
         headers: {
           Accept: 'application/vnd.github+json',
-          'User-Agent': 'AI Office Bot-docs',
+          'User-Agent': 'ai-office-bot-docs',
           'X-GitHub-Api-Version': '2022-11-28',
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
