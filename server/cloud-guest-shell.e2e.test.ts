@@ -287,7 +287,7 @@ it("work a guest's turn hands a teammate is the guest's too: the teammate runs c
   // restart would cut a turn still running, and a cut teammate turn runs
   // again once, writing the dump that test reads.
   writeFileSync(join(home, "release"), "");
-  const handoffs = () => readHandoffs(join(home, ".aiOfficeBot"));
+  const handoffs = () => readHandoffs(join(home, ".ai-office-bot"));
   await expect.poll(() => handoffs().length > 0
     && handoffs().every((node) => ["completed", "failed", "cancelled"].includes(node.status)), { timeout: hostTimeout(20_000) }).toBe(true);
   rmSync(join(home, "release"), { force: true });

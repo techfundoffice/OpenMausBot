@@ -12,17 +12,17 @@ set -eu
 ADMIN_URL="${MAUSBOT_ADMIN_URL:-@MAUSBOT_ADMIN_URL@}"
 CONNECTOR_IMAGE="${MAUSBOT_CONNECTOR_IMAGE:-@MAUSBOT_CONNECTOR_IMAGE@}"
 
-ETC_DIR="${MAUSBOT_ETC_DIR:-/etc/ai-office-bot}"
+ETC_DIR="${MAUSBOT_ETC_DIR:-/etc/mausbot}"
 APPARMOR_DIR="${MAUSBOT_APPARMOR_DIR:-/etc/apparmor.d}"
 PROFILE=omb-home-narrow
 SECCOMP=seccomp-omb-home.json
-CONNECTOR=ai-office-bot-connector
-CONNECTOR_NEXT=ai-office-bot-connector-next
-HOME_CONTAINER=ai-office-bot-home
-DATA_VOLUME=ai-office-bot-data
-STATE_VOLUME=ai-office-bot-connector
-SNAPSHOT_VOLUME=ai-office-bot-snapshot
-ROLE_LABEL=com.ai-office-bot.role
+CONNECTOR=mausbot-connector
+CONNECTOR_NEXT=mausbot-connector-next
+HOME_CONTAINER=mausbot-home
+DATA_VOLUME=mausbot-data
+STATE_VOLUME=mausbot-connector
+SNAPSHOT_VOLUME=mausbot-snapshot
+ROLE_LABEL=com.mausbot.role
 MIN_DOCKER=24
 MIN_CPUS=2
 MIN_MEMORY_MB=3500
@@ -137,7 +137,7 @@ check_userns() {
   max=$(cat /proc/sys/user/max_user_namespaces 2>/dev/null || echo 1)
   clone=$(cat /proc/sys/kernel/unprivileged_userns_clone 2>/dev/null || echo 1)
   if [ "$max" = 0 ] || [ "$clone" != 1 ]; then
-    fail "Your server switches off a Linux feature our bots' safety box needs. Run: printf 'user.max_user_namespaces=63000\\nkernel.unprivileged_userns_clone=1\\n' | sudo tee /etc/sysctl.d/90-ai-office-bot.conf && sudo sysctl --system  and then run this command again."
+    fail "Your server switches off a Linux feature our bots' safety box needs. Run: printf 'user.max_user_namespaces=63000\\nkernel.unprivileged_userns_clone=1\\n' | sudo tee /etc/sysctl.d/90-mausbot.conf && sudo sysctl --system  and then run this command again."
   fi
 }
 
@@ -221,7 +221,7 @@ start_connector() {
   docker volume create "$STATE_VOLUME" >/dev/null
   docker rm -f "$CONNECTOR" "$CONNECTOR_NEXT" >/dev/null 2>&1 || true
   instance=$(cat /proc/sys/kernel/random/uuid)
-  set -- --label "$ROLE_LABEL=connector" --label "com.ai-office-bot.instance=$instance" \
+  set -- --label "$ROLE_LABEL=connector" --label "com.mausbot.instance=$instance" \
     -e "MAUSBOT_INSTANCE=$instance" -e "MAUSBOT_CONNECTOR_IMAGE=$CONNECTOR_IMAGE"
   case "${MAUSBOT_UPDATE_WAIT_S:-}" in
     '' | *[!0-9]*) ;;
@@ -229,11 +229,11 @@ start_connector() {
   esac
   docker run -d --name "$CONNECTOR" --restart unless-stopped --network host \
     --security-opt no-new-privileges=true --cap-drop ALL --read-only --tmpfs /tmp \
-    -v /var/run/docker.sock:/var/run/docker.sock -v "$STATE_VOLUME:/state" -v "$ETC_DIR:/etc/ai-office-bot:ro" \
+    -v /var/run/docker.sock:/var/run/docker.sock -v "$STATE_VOLUME:/state" -v "$ETC_DIR:/etc/mausbot:ro" \
     --log-opt max-size=10m --log-opt max-file=3 \
     "$@" "$CONNECTOR_IMAGE" run >/dev/null || fail "The AI Office Bot connector could not be started (Docker's message is above). Run this command again."
   for _ in 1 2 3 4 5 6 7 8 9 10; do
-    if docker exec "$CONNECTOR" ai-office-bot-connector version >/dev/null 2>&1; then return; fi
+    if docker exec "$CONNECTOR" mausbot-connector version >/dev/null 2>&1; then return; fi
     sleep 1
   done
   fail "The AI Office Bot connector did not start. Its log: $(docker logs --tail 5 "$CONNECTOR" 2>&1 | tr '\n' ' ')"
@@ -241,7 +241,7 @@ start_connector() {
 
 check_box() {
   say "Checking that the bots' safety box works here..."
-  probe=$(docker exec "$CONNECTOR" ai-office-bot-connector probe 2>&1 || true)
+  probe=$(docker exec "$CONNECTOR" mausbot-connector probe 2>&1 || true)
   problems=$(printf '%s\n' "$probe" | sed -n 's/^fail [a-z]* //p')
   warnings=$(printf '%s\n' "$probe" | sed -n 's/^warn [a-z]* //p')
   if [ -n "$warnings" ]; then printf '%s\n' "$warnings" | sed 's/^/  note: /'; fi
@@ -254,15 +254,15 @@ connect() {
   if [ -n "$code" ]; then
     say "Connecting to AI Office Bot..."
     # The code works once: its refusal is read from this one attempt.
-    if ! refusal=$(printf '%s\n' "$code" | docker exec -i -e "MAUSBOT_ADMIN_URL=$ADMIN_URL" "$CONNECTOR" ai-office-bot-connector enroll 2>&1 >/dev/null); then
+    if ! refusal=$(printf '%s\n' "$code" | docker exec -i -e "MAUSBOT_ADMIN_URL=$ADMIN_URL" "$CONNECTOR" mausbot-connector enroll 2>&1 >/dev/null); then
       fail "$(printf '%s\n' "$refusal" | tail -n 1)"
     fi
-  elif ! docker exec "$CONNECTOR" ai-office-bot-connector status | grep -q '"enrolled":true'; then
+  elif ! docker exec "$CONNECTOR" mausbot-connector status | grep -q '"enrolled":true'; then
     fail "Add the one-time code AI Office Bot shows next to the install command, like this: $(command_line '<code>')"
   fi
   waited=0
   while [ "$waited" -lt 60 ]; do
-    if docker exec "$CONNECTOR" ai-office-bot-connector status 2>/dev/null | grep -q '"connected":true'; then return; fi
+    if docker exec "$CONNECTOR" mausbot-connector status 2>/dev/null | grep -q '"connected":true'; then return; fi
     sleep 1
     waited=$((waited + 1))
   done

@@ -3,6 +3,7 @@ import { EXIT, flag, parseCount, parseDuration, requiredFlag, usageError } from 
 import { newSendId, readMessage, resolveTarget, type Target, type VerbContext, type VerbOutcome } from "./context.ts";
 import { oneLine, shortId } from "./output.ts";
 import { stopConversation } from "./run.ts";
+import { isAppHealth } from "../../electron/app-health.mjs";
 
 type Rec = Record<string, any>;
 
@@ -30,7 +31,7 @@ async function doctorOnce(ctx: VerbContext): Promise<VerbOutcome> {
   ]);
   const problems: string[] = [];
   const warnings: string[] = [];
-  const isOmb = health.app === "ai-office-bot";
+  const isOmb = isAppHealth(health);
   if (!isOmb) problems.push(`${client.baseUrl} answered, but it is not AI Office Bot`);
   const tooOld = Boolean(server) && server!.capabilities?.jobs !== true;
   if (tooOld) problems.push(`AI Office Bot ${server!.version ?? "(unknown version)"} is too old for the headless commands: it cannot report a conversation's job`);

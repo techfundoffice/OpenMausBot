@@ -150,7 +150,7 @@ describe("the shell's HTML", () => {
       expect(url, url).toMatch(/\/npm\/(@[\w-]+\/)?[\w.-]+@\d+\.\d+\.\d+\//);
     }
     expect(JSX_PAGE_LIBRARIES.sucrase).toBe(packageJson.dependencies.sucrase);
-    expect(JSX_PAGE_MODULES).toEqual(["react", "react/jsx-runtime", "react-dom", "react-dom/client", "lucide-react", "echarts", "ai-office-bot"]);
+    expect(JSX_PAGE_MODULES).toEqual(["react", "react/jsx-runtime", "react-dom", "react-dom/client", "lucide-react", "echarts", "ai-office-bot", "mausbot"]);
   });
 
   it("carries the file as JSON no script element can be closed by, with the import map and Tailwind ahead of it", () => {
@@ -171,7 +171,7 @@ describe("the shell's HTML", () => {
     const compiled = "\"use strict\";exports.default = function () { return \"</script>\"; };";
     const html = jsxPublishedHtml({ title: "Pricing", compiled });
     expect(html.startsWith("<!DOCTYPE html>")).toBe(true);
-    expect(html).toContain("window.__ai-office-botPage=function(require,module,exports){\"use strict\";exports.default = function () { return \"<\\/script>\"; };");
+    expect(html).toContain("window.__aiOfficeBotPage=function(require,module,exports){\"use strict\";exports.default = function () { return \"<\\/script>\"; };");
     expect(html).toContain("--color-text-primary:light-dark(");
     expect(html).not.toContain("source:");
     expect(html.match(/<\/script>/g)).toHaveLength(4);

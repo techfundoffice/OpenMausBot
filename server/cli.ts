@@ -19,6 +19,7 @@ import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
+import { isDefaultDataDir, resolveDataDir } from "../electron/data-dir.mjs";
 
 import { phonePairingLink } from "../shared/pairing-link.ts";
 import { parseAllowList } from "./account-signin.ts";
@@ -59,6 +60,7 @@ import {
   type TunnelAccount,
   type TunnelRecovery,
 } from "./tunnel.ts";
+import { isAppHealth } from "../electron/app-health.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -121,7 +123,7 @@ export function parseArgs(argv: string[], env: NodeJS.ProcessEnv = process.env):
   const options: CliOptions = {
     command: command === "--help" || command === "-h" ? "help" : (command as CliOptions["command"]),
     port: Number(env.OMB_PORT || 8799),
-    dataDir: env.OMB_DATA_DIR || join(homedir(), ".ai-office-bot"),
+    dataDir: resolveDataDir(env, homedir()),
     tailscale: false,
     tunnel: false,
     client: false,
@@ -263,7 +265,7 @@ function refusedAsService(status: number, body: any): boolean {
 async function serverUp(port: number, pid?: number): Promise<boolean> {
   try {
     const { status, body } = await api(port, "/api/health");
-    return status === 200 && body?.app === "ai-office-bot" && (pid === undefined || body.pid === pid);
+    return status === 200 && isAppHealth(body) && (pid === undefined || body.pid === pid);
   } catch {
     return false;
   }
@@ -273,7 +275,7 @@ async function serverUp(port: number, pid?: number): Promise<boolean> {
 export async function isWorkspaceRunning(options: CliOptions): Promise<boolean> {
   try {
     const { status, body } = await api(options.port, "/api/health");
-    if (status !== 200 || body?.app !== "ai-office-bot") return false;
+    if (status !== 200 || !isAppHealth(body)) return false;
     const expected = readFileSync(join(options.dataDir, "environment-id"), "utf8").trim();
     const descriptor = await api(options.port, "/.well-known/ai-office-bot/environment");
     return /^[0-9a-f-]{36}$/i.test(expected) && descriptor.status === 200 && descriptor.body?.environmentId === expected;
@@ -931,7 +933,7 @@ export async function serveUntilStopped(options: CliOptions, run: (options: CliO
   for (;;) {
     const code = await run(launch);
     if (!policy.again(code)) return code;
-    console.log("\nAiOfficeBot is starting again to finish installing a copy from the desktop app…");
+    console.log("\nAI Office Bot is starting again to finish installing a copy from the desktop app…");
     launch = { ...options, pair: false, open: false };
   }
 }
@@ -989,7 +991,7 @@ export async function runOnboardingCommand(
     }
     if (options.command === "setup") {
       io.log("\nAll set. Start with: ai-office-bot (or npx ai-office-bot without a global install).");
-      if (options.dataDir !== join(homedir(), ".ai-office-bot") || options.port !== 8799) {
+      if (!isDefaultDataDir(options.dataDir, homedir()) || options.port !== 8799) {
         io.log(`Use the same --data-dir (${options.dataDir}) and --port (${options.port}) options when starting.`);
       }
       return 0;

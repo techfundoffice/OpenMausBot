@@ -1,5 +1,6 @@
 // Injected into a bot's page after the CSP meta: theme variables with light and dark defaults, and
-// `window.aiOfficeBot`, a minimal MCP Apps View on the same bridge as @modelcontextprotocol/ext-apps `App`:
+// `window.aiOfficeBot` (also `window.mausbot`, the name pages already saved call), a minimal MCP Apps View on the same
+// bridge as @modelcontextprotocol/ext-apps `App`:
 //
 //   window.aiOfficeBot = {
 //     send(text): Promise<void>,        // ui/message
@@ -144,4 +145,5 @@ export const APP_HELPER_SOURCE = `(function () {
     }).then(function () {});
   };
   Object.defineProperty(window, "aiOfficeBot", { value: api, enumerable: true });
+  Object.defineProperty(window, "mausbot", { value: api });
 })();`;

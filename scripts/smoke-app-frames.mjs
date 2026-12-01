@@ -324,7 +324,7 @@ async function run() {
   for (const name of ["microphone", "camera", "displayMedia", "geolocation"]) assert.equal(probe[name].ok, false, `rule 8: ${name} (${JSON.stringify(probe[name])})`);
   assert.notEqual(probe.notification.value, "granted", "rule 8: notifications");
   assert.deepEqual(permissionAsks.filter((ask) => ask.granted), [], "rule 8: nothing granted");
-  assert.equal(probe.sendUnengaged.ok, false, "an unengaged ai-office-bot.send is refused");
+  assert.equal(probe.sendUnengaged.ok, false, "an unengaged aiOfficeBot.send is refused");
   assert.deepEqual(calls.filter((call) => call.op === "message"), [], "no message reached the send route");
 
   await js(`window.__mount("pinned", ${JSON.stringify(input.pinnedDoc)})`);

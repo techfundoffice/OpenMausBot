@@ -26,7 +26,9 @@ export const JSX_PAGE_IMPORTS: Readonly<Record<string, string>> = {
   "lucide-react": `${NPM}/lucide-react@${JSX_PAGE_LIBRARIES["lucide-react"]}/+esm`,
   echarts: `${NPM}/echarts@${JSX_PAGE_LIBRARIES.echarts}/dist/echarts.esm.min.js`,
 };
-export const JSX_PAGE_MODULES: readonly string[] = [...Object.keys(JSX_PAGE_IMPORTS), "ai-office-bot"];
+/** The shell module under its current name and the legacy name pages already written import. */
+const JSX_SHELL_MODULES = ["ai-office-bot", "mausbot"];
+export const JSX_PAGE_MODULES: readonly string[] = [...Object.keys(JSX_PAGE_IMPORTS), ...JSX_SHELL_MODULES];
 
 const CODEC = `${NPM}/@jridgewell/sourcemap-codec`;
 /** Fixes for jsDelivr's on-demand ESM builds, by address. react-dom/client and lucide-react import React by its peer
@@ -60,6 +62,7 @@ export const JSX_RUNTIME_SOURCE = `(function (env) {
   "use strict";
   var doc = env.doc, win = env.win;
   var MODULES = ${scriptJson(JSX_PAGE_MODULES)};
+  var SHELL = ${scriptJson(JSX_SHELL_MODULES)};
   var OPTIONS = ${scriptJson(JSX_TRANSFORM_OPTIONS)};
   var html = doc.documentElement;
   var mount = doc.getElementById("ai-office-bot-root");
@@ -67,7 +70,7 @@ export const JSX_RUNTIME_SOURCE = `(function (env) {
     var dark = win.matchMedia && win.matchMedia("(prefers-color-scheme: dark)");
     var follow = function () { html.setAttribute("data-theme", dark && dark.matches ? "dark" : "light"); };
     follow();
-    if (dark && dark.addEventListener && !(win.ai-office-bot && win.ai-office-bot.send)) dark.addEventListener("change", follow);
+    if (dark && dark.addEventListener && !(win.aiOfficeBot && win.aiOfficeBot.send)) dark.addEventListener("change", follow);
   }
   var clip = function (text, limit) { text = String(text == null ? "" : text); return text.length > limit ? text.slice(0, limit - 1) + "\\u2026" : text; };
   var fail = function (kind, message, extra) { var error = new Error(message); error.pageProblem = kind; if (extra) for (var key in extra) error[key] = extra[key]; return error; };
@@ -89,8 +92,8 @@ export const JSX_RUNTIME_SOURCE = `(function (env) {
   var shown = false;
   var report = function (problem) {
     try {
-      if (win.ai-office-bot && typeof win.ai-office-bot.setContext === "function") {
-        win.ai-office-bot.setContext(clip("The page \\u201c" + env.title + "\\u201d shows an error instead of its content. " + problem.message +
+      if (win.aiOfficeBot && typeof win.aiOfficeBot.setContext === "function") {
+        win.aiOfficeBot.setContext(clip("The page \\u201c" + env.title + "\\u201d shows an error instead of its content. " + problem.message +
           (problem.line ? " (line " + problem.line + ")" : "") + (problem.excerpt ? "\\n" + problem.excerpt : ""), 1500));
       }
     } catch (ignored) { /* the bridge went away */ }
@@ -157,7 +160,7 @@ export const JSX_RUNTIME_SOURCE = `(function (env) {
       return React.createElement("div", { ref: box, className: props.className, role: "img", "aria-label": props.label,
         style: Object.assign({ width: "100%", height: props.height || 320 }, props.style) });
     };
-    var bridge = function () { return win.ai-office-bot && typeof win.ai-office-bot.send === "function" ? win.ai-office-bot : null; };
+    var bridge = function () { return win.aiOfficeBot && typeof win.aiOfficeBot.send === "function" ? win.aiOfficeBot : null; };
     return {
       __esModule: true, Chart: Chart, useTheme: useTheme,
       send: function (text) { return bridge() ? bridge().send(text) : Promise.resolve(); },
@@ -190,7 +193,7 @@ export const JSX_RUNTIME_SOURCE = `(function (env) {
       }
       var needed = ["react", "react-dom/client"];
       names.forEach(function (name) {
-        var real = name === "ai-office-bot" ? "echarts" : name;
+        var real = SHELL.indexOf(name) === -1 ? name : "echarts";
         if (needed.indexOf(real) === -1) needed.push(real);
       });
       var loaded = {};
@@ -201,7 +204,8 @@ export const JSX_RUNTIME_SOURCE = `(function (env) {
       var React = ready.loaded.react;
       var modules = {};
       Object.keys(ready.loaded).forEach(function (name) { modules[name] = wrap(ready.loaded[name]); });
-      modules.aiOfficeBot = shellModule(React, ready.loaded.echarts);
+      var shell = shellModule(React, ready.loaded.echarts);
+      SHELL.forEach(function (name) { modules[name] = shell; });
       var require = function (name) {
         if (!Object.prototype.hasOwnProperty.call(modules, name)) throw fail("import", "It imports " + name + ", which isn't loaded.");
         return modules[name];

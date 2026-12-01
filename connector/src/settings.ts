@@ -5,21 +5,21 @@ export const CONNECTOR_VERSION = "1.0.0";
 
 /** Docker objects the connector owns. */
 export const NAMES = {
-  connector: "ai-office-bot-connector",
-  connectorNext: "ai-office-bot-connector-next",
-  home: "ai-office-bot-home",
-  dataVolume: "ai-office-bot-data",
-  stateVolume: "ai-office-bot-connector",
-  snapshotVolume: "ai-office-bot-snapshot",
-  backupPrefix: "ai-office-bot-backup-",
+  connector: "mausbot-connector",
+  connectorNext: "mausbot-connector-next",
+  home: "mausbot-home",
+  dataVolume: "mausbot-data",
+  stateVolume: "mausbot-connector",
+  snapshotVolume: "mausbot-snapshot",
+  backupPrefix: "mausbot-backup-",
 } as const;
 
 export const LABELS = {
-  role: "com.ai-office-bot.role",
-  instance: "com.ai-office-bot.instance",
-  created: "com.ai-office-bot.created",
-  image: "com.ai-office-bot.image",
-  env: "com.ai-office-bot.env",
+  role: "com.mausbot.role",
+  instance: "com.mausbot.instance",
+  created: "com.mausbot.created",
+  image: "com.mausbot.image",
+  env: "com.mausbot.env",
 } as const;
 
 /** Backups the connector keeps; a newer one replaces the oldest. */
@@ -29,8 +29,8 @@ export const BACKUPS_KEPT = 3;
 export const PATHS = {
   state: process.env.MAUSBOT_STATE_DIR || "/state",
   docker: process.env.MAUSBOT_DOCKER_SOCKET || "/var/run/docker.sock",
-  /** /etc/ai-office-bot on the host, mounted read-only: the seccomp profile install.sh put there. */
-  hostConfig: process.env.MAUSBOT_HOST_CONFIG_DIR || "/etc/ai-office-bot",
+  /** /etc/mausbot on the host, mounted read-only: the seccomp profile install.sh put there. */
+  hostConfig: process.env.MAUSBOT_HOST_CONFIG_DIR || "/etc/mausbot",
   /** The connector's own copies, which install.sh installs from this image. */
   profiles: process.env.MAUSBOT_PROFILES_DIR || "/app/profiles",
 } as const;

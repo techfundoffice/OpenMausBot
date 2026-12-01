@@ -58,7 +58,7 @@ describe("the server's facts and checks", () => {
     const dir = mkdtempSync(join(tmpdir(), "omb-connector-probe-"));
     dirs.push(dir);
     const docker = new FakeDocker(dir);
-    const image = `ghcr.io/milind-soni/ai-office-bot-connector@sha256:${"1".repeat(64)}`;
+    const image = `ghcr.io/milind-soni/mausbot-connector@sha256:${"1".repeat(64)}`;
     docker.publish(image, null);
     await docker.pull(image);
     expect(await probeBox(docker, image, "{}")).toEqual({ ok: true });
@@ -66,7 +66,7 @@ describe("the server's facts and checks", () => {
     docker.probe = { code: 1, output: "bwrap: Failed to make / slave: Permission denied\n" };
     expect(await probeBox(docker, image, "{}")).toEqual({ ok: false, fix: "Our bots' safety box can't start on this server yet: its AppArmor profile is not loaded. Run the install command again to repair it." });
     expect([...docker.containers.keys()]).toEqual([]);
-    const created = docker.calls.filter((call) => call.startsWith("create ai-office-bot-probe-"));
+    const created = docker.calls.filter((call) => call.startsWith("create mausbot-probe-"));
     expect(created).toHaveLength(2);
     expect(boxProbeFix("bwrap: No permissions to create new namespace, likely because the kernel does not allow non-privileged user namespaces.")).toContain("its seccomp profile was not applied");
     expect(boxProbeFix("bwrap: Can't mount proc on /newroot/proc: Operation not permitted")).toContain("Docker here is too old");
@@ -89,7 +89,7 @@ describe("speaking to Docker", () => {
 
   it("pulls by digest, and reads a failure Docker reports inside a 200 stream", () => {
     const digest = `sha256:${"a".repeat(64)}`;
-    expect(pullParams(`ghcr.io/milind-soni/ai-office-bot-cloud-home@${digest}`)).toEqual({ fromImage: "ghcr.io/milind-soni/ai-office-bot-cloud-home", tag: digest });
+    expect(pullParams(`ghcr.io/milind-soni/openmausbot-cloud-home@${digest}`)).toEqual({ fromImage: "ghcr.io/milind-soni/openmausbot-cloud-home", tag: digest });
     expect(pullParams("localhost:5000/x:tag")).toEqual({ fromImage: "localhost:5000/x", tag: "tag" });
     expect(pullParams("localhost:5000/x")).toEqual({ fromImage: "localhost:5000/x", tag: "latest" });
     expect(pullFailure('{"status":"Pulling fs layer"}\n{"errorDetail":{"message":"manifest unknown"},"error":"manifest unknown"}\n')).toBe("manifest unknown");

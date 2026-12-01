@@ -15,7 +15,7 @@ export const BOAT_OFFER: BoatOffer = {
   url: "https://boat.dev",
   claimTo: "support@ascii.dev",
   subject: "AI Office Bot introduced me: $50 Boat credit",
-  body: "Hi Boat team,\n\nAiOfficeBot introduced me to Boat. I'm on the $___ plan.\nMy Boat account email: ___\n\nThanks!",
+  body: "Hi Boat team,\n\nAI Office Bot introduced me to Boat. I'm on the $___ plan.\nMy Boat account email: ___\n\nThanks!",
   until: null,
 };
 

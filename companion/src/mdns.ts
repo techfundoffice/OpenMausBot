@@ -240,10 +240,10 @@ export function encodeResponse(
 export interface ServiceInfo {
   /** what a picker on the phone shows */
   name: string;
-  /** e.g. "_ai-office-bot._tcp" */
+  /** e.g. "_openmausbot._tcp" */
   type: string;
   port: number;
-  /** the name our A records claim, e.g. "ai-office-bot-1a2b3c4d.local" */
+  /** the name our A records claim, e.g. "openmausbot-1a2b3c4d.local" */
   host: string;
   addresses: string[];
   /** DNS-SD key=value pairs */
@@ -354,7 +354,7 @@ export function clampBytes(text: string, limit: number): string {
 /** Not `<hostname>.local`: on macOS mDNSResponder owns and defends that name. */
 export function defaultHostName(machine = hostname()): string {
   const digest = createHash("sha256").update(machine).digest("hex").slice(0, 8);
-  return `ai-office-bot-${digest}.local`;
+  return `openmausbot-${digest}.local`;
 }
 
 export function advertisableAddresses(): string[] {

@@ -83,7 +83,7 @@ describe("the connector's connection to AI Office Bot", () => {
   it("keeps a reply made while the connection is down, comes back with backoff, and delivers it", async () => {
     let finish: (reply: JobReply) => void = () => {};
     const { admin } = await connected({ handle: (job) => new Promise((resolve) => { finish = resolve; void job; }) });
-    admin.send({ id: "slow-1", type: "update", args: { image: `ghcr.io/milind-soni/ai-office-bot-cloud-home@sha256:${"b".repeat(64)}` } });
+    admin.send({ id: "slow-1", type: "update", args: { image: `ghcr.io/milind-soni/openmausbot-cloud-home@sha256:${"b".repeat(64)}` } });
     await new Promise((resolve) => setTimeout(resolve, 50));
     admin.drop();
     await until(() => !admin.connected);

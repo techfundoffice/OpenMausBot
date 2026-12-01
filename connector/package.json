@@ -1,5 +1,5 @@
 {
-  "name": "ai-office-bot-connector",
+  "name": "mausbot-connector",
   "private": true,
   "type": "module",
   "description": "Runs a AI Office Bot Cloud home on a server of its owner's, under AI Office Bot's control, over one outbound connection.",

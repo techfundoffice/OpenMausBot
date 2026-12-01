@@ -4,25 +4,25 @@ import test from "node:test";
 import { externalWebUrl } from "./app-permissions.mjs";
 import { chatLinkFrom, chatLinkFromCommandLine } from "./chat-link.mjs";
 
-const THREAD_LINK = "ai-office-bot://thread/2633ea27-cc9d-4690-97bf-aca853eca4c6?bot=1f72ec75-821b-44a5-a7a3-93ff64276c7d";
-const BOT_LINK = "ai-office-bot://bot/1f72ec75-821b-44a5-a7a3-93ff64276c7d";
+const THREAD_LINK = "openmausbot://thread/2633ea27-cc9d-4690-97bf-aca853eca4c6?bot=1f72ec75-821b-44a5-a7a3-93ff64276c7d";
+const BOT_LINK = "openmausbot://bot/1f72ec75-821b-44a5-a7a3-93ff64276c7d";
 
 test("recognizes the links Copy link and a dashboard make", () => {
   assert.equal(chatLinkFrom(THREAD_LINK), THREAD_LINK);
   assert.equal(chatLinkFrom(BOT_LINK), BOT_LINK);
   assert.equal(chatLinkFrom(` ${BOT_LINK}\n`), BOT_LINK);
-  assert.equal(chatLinkFrom("AI Office Bot://Bot/abc"), "AI Office Bot://Bot/abc");
+  assert.equal(chatLinkFrom("OpenMausBot://Bot/abc"), "OpenMausBot://Bot/abc");
 });
 
 test("leaves every other link to its own handler", () => {
   for (const other of [
-    "ai-office-bot://cloud",
-    "ai-office-bot://organization",
-    "ai-office-bot://install?url=https://github.com/a/b/team.md",
-    "ai-office-bot://threads/abc",
-    "ai-office-bot://bots/abc",
-    "https://example.com/ai-office-bot://bot/abc",
-    `ai-office-bot://bot/${"x".repeat(1024)}`,
+    "openmausbot://cloud",
+    "openmausbot://organization",
+    "openmausbot://install?url=https://github.com/a/b/team.md",
+    "openmausbot://threads/abc",
+    "openmausbot://bots/abc",
+    "https://example.com/openmausbot://bot/abc",
+    `openmausbot://bot/${"x".repeat(1024)}`,
     undefined,
     42,
   ]) assert.equal(chatLinkFrom(other), null);
@@ -31,7 +31,7 @@ test("leaves every other link to its own handler", () => {
 // A published page's Open in the desktop app reaches main as desktop:open-external or window.open: both go to the
 // system browser through externalWebUrl, and no page link is ever taken for a chat link, so it never opens a chat.
 test("a published page's link opens in the browser, never as a chat", () => {
-  for (const page of ["https://abcdefghijklmnopqrstuvwxyz.ai-office-bot.page/", "https://abcdefghijklmnopqrstuvwxyz.ai-office-bot.page/thread/abc?bot=pepper"]) {
+  for (const page of ["https://abcdefghijklmnopqrstuvwxyz.mausbot.page/", "https://abcdefghijklmnopqrstuvwxyz.mausbot.page/thread/abc?bot=pepper"]) {
     assert.equal(chatLinkFrom(page), null);
     assert.equal(chatLinkFromCommandLine(["/usr/bin/ai-office-bot", page]), null);
     assert.equal(externalWebUrl(page), page);
@@ -41,5 +41,5 @@ test("a published page's link opens in the browser, never as a chat", () => {
 test("finds the link among a second launch's arguments", () => {
   assert.equal(chatLinkFromCommandLine(["/usr/bin/ai-office-bot", "--no-sandbox", THREAD_LINK]), THREAD_LINK);
   assert.equal(chatLinkFromCommandLine(["/usr/bin/ai-office-bot", "--no-sandbox", BOT_LINK]), BOT_LINK);
-  assert.equal(chatLinkFromCommandLine(["/usr/bin/ai-office-bot", "ai-office-bot://cloud"]), null);
+  assert.equal(chatLinkFromCommandLine(["/usr/bin/ai-office-bot", "openmausbot://cloud"]), null);
 });

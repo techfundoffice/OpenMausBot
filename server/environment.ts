@@ -15,6 +15,9 @@ import { dirname, join } from "node:path";
 
 import { SERVER_ROOT } from "./proxy-paths.ts";
 
+/** The descriptor's legacy address, which already released desktop apps and CLIs probe. */
+export const LEGACY_ENVIRONMENT_PATH = "/.well-known/openmausbot/environment";
+
 export interface EnvironmentDescriptor {
   environmentId: string;
   label: string;

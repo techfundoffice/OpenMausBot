@@ -85,7 +85,7 @@ Cut cards rather than adding a fifth chart.
 
 - The chat shows about 640 px of height before scrolling: keep to KPIs, two charts and a short table.
 - The chat sets the light or dark theme on the page; the template follows it.
-- The template tells you which filters the person picked (`ai-office-bot.setContext`), so a follow-up like "why did it drop?" has context.
+- The template tells you which filters the person picked (`aiOfficeBot.setContext`), so a follow-up like "why did it drop?" has context.
 
 ## Before you hand it over
 

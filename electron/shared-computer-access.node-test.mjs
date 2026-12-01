@@ -499,10 +499,10 @@ test("a protected directory spelled in another case is still refused", async t =
   grant.protectedPaths = [path.join(dir, "AI Office Bot")];
   folder.write = true;
   await assert.rejects(run({ action: "read_file", path: "AI Office Bot/credentials.bin" }), /Desktop credentials/);
-  await assert.rejects(run({ action: "read_file", path: "ai-office-bot/credentials.bin" }), /Desktop credentials/);
-  await assert.rejects(run({ action: "read_file", path: "AI_OFFICE_BOT/credentials.bin" }), /Desktop credentials/);
-  await assert.rejects(run({ action: "list_files", path: "ai-office-bot" }), /Desktop credentials/);
-  await assert.rejects(run({ action: "write_file", path: "ai-office-bot/computer-sharing.json", content: "{}" }), /sharing settings/);
+  await assert.rejects(run({ action: "read_file", path: "ai office bot/credentials.bin" }), /Desktop credentials/);
+  await assert.rejects(run({ action: "read_file", path: "AI OFFICE BOT/credentials.bin" }), /Desktop credentials/);
+  await assert.rejects(run({ action: "list_files", path: "ai office bot" }), /Desktop credentials/);
+  await assert.rejects(run({ action: "write_file", path: "ai office bot/computer-sharing.json", content: "{}" }), /sharing settings/);
 });
 
 test("a protected directory spelled in another Unicode normalization is still refused", async t => {

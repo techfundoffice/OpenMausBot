@@ -31,7 +31,7 @@ export function validateBaseUrl(url: string): string {
   return parsed.origin;
 }
 
-const configuredUrl = process.env.AI_OFFICE_BOT_URL ||
+const configuredUrl = process.env.AI_OFFICE_BOT_URL || process.env.OPENMAUSBOT_URL ||
   (process.env.OMB_PORT ? `http://127.0.0.1:${process.env.OMB_PORT}` : undefined);
 
 export const OMB_BASE_URL = validateBaseUrl(configuredUrl || "http://127.0.0.1:8799");
@@ -52,7 +52,7 @@ function requestTimeoutMs(): number {
 }
 
 function requestHeaders(options: RequestInit): NonNullable<RequestInit["headers"]> {
-  const token = process.env.AI_OFFICE_BOT_TOKEN?.trim();
+  const token = (process.env.AI_OFFICE_BOT_TOKEN || process.env.OPENMAUSBOT_TOKEN)?.trim();
   const headers = new Headers(options.headers);
   if (!headers.has("Content-Type")) headers.set("Content-Type", "application/json");
   if (token && !headers.has("Authorization")) headers.set("Authorization", `Bearer ${token}`);
@@ -112,7 +112,7 @@ export async function probeBaseUrls(candidates: string[]): Promise<string> {
 
 export async function resolveBaseUrl(): Promise<string> {
   if (discoveredBaseUrl) return discoveredBaseUrl;
-  if (process.env.AI_OFFICE_BOT_TOKEN?.trim() && !configuredUrl) {
+  if ((process.env.AI_OFFICE_BOT_TOKEN || process.env.OPENMAUSBOT_TOKEN)?.trim() && !configuredUrl) {
     throw new Error("Set AI_OFFICE_BOT_URL or OMB_PORT when using AI_OFFICE_BOT_TOKEN so credentials are never sent during port discovery");
   }
   discoveredBaseUrl = await probeBaseUrls(DISCOVERY_URLS);

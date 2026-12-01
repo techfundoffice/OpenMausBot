@@ -15,8 +15,8 @@ export interface ServiceSpec {
   label?: string;
 }
 
-export const SYSTEMD_UNIT_NAME = "ai-office-bot.service";
-export const LAUNCHD_LABEL = "com.ai-office-bot.serve";
+export const SYSTEMD_UNIT_NAME = "openmausbot.service";
+export const LAUNCHD_LABEL = "com.openmausbot.serve";
 
 function quoteSystemd(value: string): string {
   // systemd's ExecStart splits on whitespace and understands double quotes.
@@ -33,9 +33,9 @@ export function serviceCommand(spec: Pick<ServiceSpec, "node" | "script" | "serv
 
 export function systemdUnit(spec: ServiceSpec): string {
   const lines = [
-    "# Written by `aiOfficeBot service install`. Re-run it to change the options.",
+    "# Written by `ai-office-bot service install`. Re-run it to change the options.",
     "[Unit]",
-    `Description=AiOfficeBot${spec.label ? ` (${spec.label})` : ""}`,
+    `Description=AI Office Bot${spec.label ? ` (${spec.label})` : ""}`,
     "After=network-online.target",
     "Wants=network-online.target",
     "",
@@ -106,7 +106,7 @@ export function launchdPlist(spec: ServiceSpec): string {
 export function unstableInstallWarning(script: string): string | null {
   const normalized = script.replace(/\\/g, "/");
   if (/\/_npx\//.test(normalized) || /\/\.npm\/_npx\//.test(normalized)) {
-    return `this command runs from an npx cache (${dirname(script)}), which npm may delete at any time. Install it permanently first (npm install -g aiOfficeBot) and run \`ai-office-bot service install\` from that install.`;
+    return `this command runs from an npx cache (${dirname(script)}), which npm may delete at any time. Install it permanently first (npm install -g ai-office-bot) and run \`ai-office-bot service install\` from that install.`;
   }
   return null;
 }
@@ -133,8 +133,8 @@ export function servicePlan(platform: NodeJS.Platform, dataDir: string, home = h
   return null;
 }
 
-export const SENTINEL_LAUNCHD_LABEL = "com.ai-office-bot.sentinel";
-export const SENTINEL_SYSTEMD_NAME = "ai-office-bot-sentinel";
+export const SENTINEL_LAUNCHD_LABEL = "com.openmausbot.sentinel";
+export const SENTINEL_SYSTEMD_NAME = "openmausbot-sentinel";
 export const SENTINEL_INTERVAL_SECONDS = 120;
 
 export type SentinelServiceSpec = Pick<ServiceSpec, "node" | "script" | "dataDir" | "home"> & {
@@ -216,7 +216,7 @@ function systemdQuoted(value: string, command = false): string {
 export function sentinelSystemdService(spec: SentinelServiceSpec): string {
   for (const [label, value] of [["home", spec.home], ["node", spec.node], ["script", spec.script], ["data dir", spec.dataDir], ["output", spec.out]] as const) assertUnitValue(label, value);
   return [
-    "# Written by `aiOfficeBot service install --sentinel`. Started by its timer.",
+    "# Written by `ai-office-bot service install --sentinel`. Started by its timer.",
     "[Unit]",
     "Description=AI Office Bot Sentinel health scan",
     "",
@@ -233,7 +233,7 @@ export function sentinelSystemdService(spec: SentinelServiceSpec): string {
 
 export function sentinelSystemdTimer(): string {
   return [
-    "# Written by `aiOfficeBot service install --sentinel`.",
+    "# Written by `ai-office-bot service install --sentinel`.",
     "[Unit]",
     "Description=Run the AI Office Bot Sentinel health scan every two minutes",
     "",

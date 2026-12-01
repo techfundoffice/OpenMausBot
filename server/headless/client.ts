@@ -53,7 +53,7 @@ export function readToken(flags: Flags, env: NodeJS.ProcessEnv): string | undefi
     if (!token) throw usageError(`--token-file ${file} is empty`);
     return token;
   }
-  return env.AI_OFFICE_BOT_TOKEN?.trim() || undefined;
+  return env.AI_OFFICE_BOT_TOKEN?.trim() || env.OPENMAUSBOT_TOKEN?.trim() || undefined;
 }
 
 export function namedServer(flags: Flags, env: NodeJS.ProcessEnv): { url: string } | { port: string } | undefined {
@@ -61,7 +61,8 @@ export function namedServer(flags: Flags, env: NodeJS.ProcessEnv): { url: string
   if (url) return { url };
   const port = flag(flags, "port")?.trim();
   if (port) return { port };
-  if (env.AI_OFFICE_BOT_URL?.trim()) return { url: env.AI_OFFICE_BOT_URL.trim() };
+  const named = env.AI_OFFICE_BOT_URL?.trim() || env.OPENMAUSBOT_URL?.trim();
+  if (named) return { url: named };
   return env.OMB_PORT?.trim() ? { port: env.OMB_PORT.trim() } : undefined;
 }
 
@@ -150,7 +151,7 @@ export async function explain(error: unknown, baseUrl?: string): Promise<Headles
   const cause = (error as { cause?: { code?: unknown } })?.cause?.code;
   if ((error instanceof TypeError && /fetch failed/i.test(message)) || cause === "ECONNREFUSED" || cause === "ENOTFOUND"
     || (error instanceof Error && (error.name === "TimeoutError" || /timed out|aborted due to timeout/i.test(message)))) {
-    return new HeadlessError(`cannot reach AiOfficeBot${baseUrl ? ` at ${baseUrl}` : ""}`, EXIT.unreachable,
+    return new HeadlessError(`cannot reach AI Office Bot${baseUrl ? ` at ${baseUrl}` : ""}`, EXIT.unreachable,
       "check the server is running and the address is right (ai-office-bot doctor)");
   }
   if (error instanceof Error && error.name === "AbortError") return new HeadlessError("stopped", EXIT.interrupted);
