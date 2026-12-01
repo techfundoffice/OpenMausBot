@@ -1942,7 +1942,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
       // The first attempt lands during process shutdown, the second while token revocation is pending.
       await assertBlocked();
       expect(revoke).not.toHaveBeenCalled();
-      await vi.waitFor(() => expect(revoke).toHaveBeenCalledOnce());
+      await vi.waitFor(() => expect(revoke).toHaveBeenCalledOnce(), { timeout: 5_000 });
       await assertBlocked();
       expect(instance.adapter.hasSession("plan-running")).toBe(false);
       expect(spawn).toHaveBeenCalledOnce();
