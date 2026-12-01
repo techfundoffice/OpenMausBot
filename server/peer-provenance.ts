@@ -104,8 +104,11 @@ export function reportNote(rawName: string): string {
 const DELIVERED_NOTES = ["message from", "delegated by", "thread opened by", "retry requested by", "aside from"];
 const NOTE_OPENINGS = [...DELIVERED_NOTES, "messages this conversation", "delivered earlier by", "posted by", "assigned by",
   "report from", "teammate report", "teammate result", "thread you opened", "incident report", "escalation notice"].map(opening => opening.split(" "));
-const HEADER_WORDS = new Set(["ai-office-bot", "omb"]);
-const FIRST_WORDS = new Set([...NOTE_OPENINGS.map(words => words[0]!), ...HEADER_WORDS]);
+// The app's names as a note header reads them once spacing and punctuation are gone; OpenMausBot is in older history.
+const HEADER_NAMES = ["aiofficebot", "openmausbot", "omb"];
+const HEADER_PARTS_MAX = 4;
+const FIRST_WORDS = new Set(NOTE_OPENINGS.map(words => words[0]!));
+const mayOpenNote = (word: string): boolean => FIRST_WORDS.has(word) || HEADER_NAMES.some(name => name.startsWith(word));
 const LEADING_NOTE = new RegExp(`^\\[(?:${DELIVERED_NOTES.map(opening => opening.replace(/ /g, "\\s+")).join("|")})\\b[^\\]\\n]*\\]`, "iu");
 const OPENER = /[[［【〔〖〘〚⟦⁅⦋]/gu;
 const CLOSER = /[\]】〕〗〙〛⟧⁆⦌]/u;
@@ -134,7 +137,7 @@ function wordsAfter(text: string, from: number, max: number): Array<{ word: stri
       if (!word && !words.length && CLOSER.test(letter)) return words;
       if (word) {
         words.push({ word, spaced: /\s/u.test(gap) });
-        if (words.length === 1 && !FIRST_WORDS.has(word)) return words;
+        if (words.length === 1 && !mayOpenNote(word)) return words;
         word = ""; gap = "";
       }
       if (words.length) gap += letter;
@@ -144,9 +147,21 @@ function wordsAfter(text: string, from: number, max: number): Array<{ word: stri
   return words;
 }
 
+/** How many leading words spell one of HEADER_NAMES ("AI Office Bot", "AIOfficeBot"), or 0. */
+function headerLength(words: ReadonlyArray<{ word: string }>): number {
+  let joined = "";
+  for (let i = 0; i < Math.min(words.length, HEADER_PARTS_MAX); i++) {
+    joined += words[i]!.word;
+    if (HEADER_NAMES.includes(joined)) return i + 1;
+    if (!HEADER_NAMES.some(name => name.startsWith(joined))) return 0;
+  }
+  return 0;
+}
+
 function opensNote(text: string, at: number): boolean {
-  const words = wordsAfter(text, at, 3);
-  if (words[0] && HEADER_WORDS.has(words[0].word)) return Boolean(words[1]?.spaced && /^\p{L}/u.test(words[1].word));
+  const words = wordsAfter(text, at, HEADER_PARTS_MAX + 1);
+  const header = headerLength(words);
+  if (header) return Boolean(words[header]?.spaced && /^\p{L}/u.test(words[header]!.word));
   return NOTE_OPENINGS.some(opening => opening.every((word, i) => words[i]?.word === word));
 }
 
