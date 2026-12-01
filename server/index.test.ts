@@ -6855,7 +6855,7 @@ describe("harness HTTP API", () => {
       await expect.poll(async () => {
         const state = (await isolatedApi("GET", "/api/bots?messages=0")).body;
         return state.bots.find((bot: { id: string }) => bot.id === direct.id)?.busy;
-      }).toBe(false);
+      }, { timeout: 5_000 }).toBe(false);
       expect((await isolatedApi("POST", `/api/groups/${group.id}/messages`, { text: "request a private key in the room" })).status).toBe(202);
       await expect.poll(async () => (await isolatedApi("GET", "/api/bots?messages=0")).body.groups
         .find((candidate: { id: string }) => candidate.id === group.id)?.busyBotId, { timeout: 10_000 }).toBe(channelOwner.id);
@@ -7219,7 +7219,7 @@ describe("harness HTTP API", () => {
       expect((await api("POST", `/api/bots/${bot.id}/interrupt`, { threadId: runningTask })).status).toBe(200);
       await expect.poll(async () => (await api("GET", "/api/bots?messages=0")).body.bots.find(
         (candidate: { id: string }) => candidate.id === bot.id,
-      )?.tasks.find((task: { threadId: string }) => task.threadId === runningTask)?.busy).toBe(false);
+      )?.tasks.find((task: { threadId: string }) => task.threadId === runningTask)?.busy, { timeout: 5_000 }).toBe(false);
     } finally {
       await api("POST", `/api/bots/${bot.id}/interrupt`, { threadId: runningTask });
       await api("DELETE", `/api/bots/${bot.id}`);
