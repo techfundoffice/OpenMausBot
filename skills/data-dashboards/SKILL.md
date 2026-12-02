@@ -105,7 +105,7 @@ Cut cards rather than adding a fifth chart.
 - `lucide-react` icons: `import { Check, ArrowRight } from "lucide-react"`, sized with `size={16}`.
 - `echarts` (6.1), or `import { Chart, useTheme } from "ai-office-bot"`: `<Chart option={…} height={280} label="…" />`
   follows the light or dark theme; `useTheme()` returns `"light"` or `"dark"`.
-- `ai-office-bot` also has `send(text)`, `open(url)` and `setContext(text)`, as in the tool's description.
+- `ai-office-bot` (older pages import it as `mausbot`) also has `send(text)`, `open(url)` and `setContext(text)`, as in the tool's description.
 - Tailwind classes (4.3) need no import. `dark:` follows the chat's theme.
 TypeScript types are fine. A file that doesn't read, or imports anything else, comes back as an error with the
 line: fix it and send the whole file again. Errors while it runs show on the page and reach you with the next message.
