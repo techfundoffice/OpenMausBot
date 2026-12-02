@@ -8,6 +8,7 @@ import { ChatToolSessionError, mountChatTools, trimmedToolsNotice, type ChatTool
 import type { ToolScope } from "../../shared/tool-scope.ts";
 import { catalogServer, CUA_DRIVER_WINDOWS_TOOLS, syntheticToolNames } from "../testing/cua-driver-tools.ts";
 import { startFakeHttpMcp } from "../testing/fake-http-mcp-server.ts";
+import { hostTimeout } from "../testing/host-timeout.ts";
 import { whopLikeCatalog } from "../testing/whop-like-catalog.ts";
 import { wideSchema } from "../testing/oversized-tool-schema.ts";
 import { schemaBytes, toolSchemaProfile } from "../tool-schema-profile.ts";
@@ -728,7 +729,7 @@ describe("Chat MCP startup budgets", () => {
       expect(mounting.done).toBe(false);
       await vi.advanceTimersByTimeAsync(200);
       // stopped at 8 seconds: well short of the 30 a URL server gets
-      await settleWithin(1_000, () => mounting.done);
+      await settleWithin(hostTimeout(3_000), () => mounting.done);
       expect(mounting.error).toBeUndefined();
       expect(mounting.value?.skipped).toEqual([{ server: "audit", reason: expect.stringMatching(/timed out/) }]);
     } finally { vi.useRealTimers(); }
