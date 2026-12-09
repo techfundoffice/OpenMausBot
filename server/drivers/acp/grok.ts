@@ -6,7 +6,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { parse as parseYaml } from "yaml";
 
 import type { ModelCatalog } from "../../contracts.ts";
-import { harnessHome, splitCliString } from "../../env-path.ts";
+import { harnessHome, splitCliString, userHome } from "../../env-path.ts";
 import type { DeviceSignIn } from "../device-auth.ts";
 import { decodeInjectId, hostApiKey, localHost, mergeLocalInject } from "../local-inject.ts";
 import { createAcpDriver, type AcpSupport } from "./core.ts";
@@ -247,6 +247,8 @@ const GROK_NATIVE_TOOLS = [
   ["image_to_video", "GrokBuild:image_to_video"], ["reference_to_video", "GrokBuild:reference_to_video"],
 ] as const;
 
+const samePath = (path: string): string => process.platform === "win32" ? path.toLowerCase() : path;
+
 export function grokInheritedProfile(cli: string, env: Record<string, string | undefined>, cwd: string): GrokScopeProfile | undefined {
   const unsupported = () => { throw new Error("Grok's existing agent profile cannot be safely intersected with tool selection. Use a profile file with explicit tools or a separate default Grok account."); };
   if ((env.GROK_AGENT && env.GROK_AGENT !== "grok-build") || env.GROK_CONFIG || env.GROK_CONFIG_PATH) return unsupported();
@@ -259,9 +261,12 @@ export function grokInheritedProfile(cli: string, env: Record<string, string | u
   let path = flag >= 0 ? (args[flag]!.includes("=") ? args[flag]!.slice(args[flag]!.indexOf("=") + 1) : args[flag + 1]) : undefined;
   if (flag >= 0 && (!path || path.startsWith("-"))) return unsupported();
   const files = [join(grokHome(env), "config.toml")];
+  // Grok (1.0.97) loads project layers from the working folder up to the git root; the home folder's own is its user
+  // layer. Reading every folder up to home, or to the root outside it, covers both without the folders above home.
+  const home = samePath(resolve(userHome(env)));
   for (let directory = resolve(cwd);;) {
     const file = join(directory, ".grok", "config.toml"); if (!files.includes(file)) files.push(file);
-    const parent = dirname(directory); if (parent === directory) break; directory = parent;
+    const parent = dirname(directory); if (parent === directory || samePath(directory) === home) break; directory = parent;
   }
   for (const file of files) {
     if (!existsSync(file)) continue;
@@ -321,7 +326,7 @@ export function grokToolScopeProfile(scope: unknown, init: unknown, inherited?: 
   });
   // Grok rejects an empty curated construction.
   return {
-    ...inherited, name: inherited?.name ?? "openmausbot-tools", description: inherited?.description ?? "Owner-selected tools",
+    ...inherited, name: inherited?.name ?? "ai-office-bot-tools", description: inherited?.description ?? "Owner-selected tools",
     injectDefaultTools: false, discoverSkills: false,
     toolConfig: { ...inherited?.toolConfig, tools: selected.length ? selected : [{ id: "GrokBuild:read_file", name_override: "read_file" }] },
     tools: [], disallowedTools: [...new Set([...(inherited?.disallowedTools ?? []), ...(selected.length ? [] : ["read_file"])])],

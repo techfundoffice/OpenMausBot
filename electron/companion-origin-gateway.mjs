@@ -4,6 +4,7 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
+import { isAppHealth } from "./app-health.mjs";
 
 export const MANAGED_COMPANION_ORIGIN_HOST = "127.0.0.1";
 export const MANAGED_COMPANION_ORIGIN_PORT = 8812;
@@ -21,7 +22,7 @@ export function validCompanionOriginTarget(target, platform = process.platform) 
   if (!Number.isSafeInteger(target?.pid) || target.pid <= 0) return false;
   if (Object.prototype.toString.call(target?.socketPath) !== "[object String]") return false;
   if (platform === "win32") {
-    return /^\\\\\.\\pipe\\openmausbot-companion-origin-[1-9][0-9]*-[0-9a-f-]{36}$/i.test(
+    return /^\\\\\.\\pipe\\ai-office-bot-companion-origin-[1-9][0-9]*-[0-9a-f-]{36}$/i.test(
       target.socketPath,
     );
   }
@@ -43,7 +44,7 @@ export function createCompanionOriginEndpoint({
   if (platform === "win32") {
     return Object.freeze({
       pid: processId,
-      socketPath: `\\\\.\\pipe\\openmausbot-companion-origin-${processId}-${identifier()}`,
+      socketPath: `\\\\.\\pipe\\ai-office-bot-companion-origin-${processId}-${identifier()}`,
       directory: null,
     });
   }
@@ -149,7 +150,7 @@ export function companionOriginHealth(
         response.on("end", () => {
           if (response.statusCode !== 200) return finish(false);
           try {
-            finish(JSON.parse(Buffer.concat(chunks).toString("utf8"))?.app === "openmausbot");
+            finish(isAppHealth(JSON.parse(Buffer.concat(chunks).toString("utf8"))));
           } catch {
             finish(false);
           }

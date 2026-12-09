@@ -244,7 +244,7 @@ describe("loading the client", () => {
       $set: { email: "ada@example.com" },
       $set_once: {},
     });
-    expect(JSON.stringify(sent)).not.toMatch(/mausbot\.cloud|google|share-computer|cmp_123|hn|g1|f1/);
+    expect(JSON.stringify(sent)).not.toMatch(/ai-office-bot\.cloud|google|share-computer|cmp_123|hn|g1|f1/);
     expect(beforeSend(null)).toBeNull();
   });
 

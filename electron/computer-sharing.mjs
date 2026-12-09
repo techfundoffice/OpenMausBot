@@ -288,7 +288,7 @@ export function createComputerSharing({ file, fetch: fetchImpl, environments, cu
     const verdict = cloudLendingVerdict(grant.cloud, cloud(env), env);
     if (verdict.allow) return;
     if (verdict.stop) { endCloud(env, verdict.stop); throw new Error("Lending to this Cloud stopped."); }
-    throw new Paused("Waiting for your MausBot Cloud sign-in.");
+    throw new Paused("Waiting for your AI Office Bot Cloud sign-in.");
   };
   const store = next => {
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -327,22 +327,23 @@ export function createComputerSharing({ file, fetch: fetchImpl, environments, cu
       bytes += chunk.length; if (bytes > 4_000_000) throw new Error("Server response exceeded limit");
       chunks.push(Buffer.from(chunk));
     }
-    let json; try { json = JSON.parse(Buffer.concat(chunks).toString("utf8")); } catch { throw new Error("This server does not support computer sharing. Update its OpenMausBot installation."); }
+    let json; try { json = JSON.parse(Buffer.concat(chunks).toString("utf8")); } catch { throw new Error("This server does not support computer sharing. Update its AI Office Bot installation."); }
     if (!response.ok) throw Object.assign(new Error(response.status === 401 || response.status === 403 ? "Pair this desktop again before sharing computer access." : `Server request failed (${response.status}). Update the server if needed.`), { status: response.status });
     return json;
   };
   const describe = async env => {
-    const [auth, descriptor] = await Promise.all([request(env, "/api/auth/session"), request(env, "/.well-known/openmausbot/environment")])
+    const [auth, descriptor] = await Promise.all([request(env, "/api/auth/session"), request(env, "/.well-known/ai-office-bot/environment")])
       .catch(error => { throw error.status === 401 || error.status === 403 ? Object.assign(error, { problem: "connect-first" }) : error; });
     if (auth.kind !== "session" || !uuid(auth.id) || !uuid(descriptor.environmentId)) throw Object.assign(new Error("Complete server pairing or sign-in first"), { problem: "connect-first" });
-    if (descriptor.capabilities?.sharedComputers !== true) throw new Error("Update this server to enable computer sharing");
+    if (descriptor.capabilities?.sharedComputers !== true && descriptor.capabilities?.deviceLink !== true) throw new Error("Update this server to enable computer sharing");
     return { auth, info: { sessionId: auth.id, environmentId: descriptor.environmentId }, details: descriptor.capabilities?.lendingDetails === true, link: descriptor.capabilities?.deviceLink === true, chrome: descriptor.capabilities?.myChromeLink === true, timeouts: descriptor.capabilities?.commandTimeouts === true, edits: descriptor.capabilities?.fileEdits === true, asks: descriptor.capabilities?.computerAsks === true };
   };
   const identity = async env => {
     await requireEnabled();
-    const { info, edits } = await describe(env);
+    const { info, edits, link } = await describe(env);
     await requireEnabled();
     if (edits) supportsEdits.add(env.id); else supportsEdits.delete(env.id);
+    if (link) supportsLink.add(env.id); else supportsLink.delete(env.id);
     return info;
   };
   /** A server of the person's own their bots moved to: lent as their Clouds are, to its one owner's sign-in alone, at the
@@ -378,7 +379,7 @@ export function createComputerSharing({ file, fetch: fetchImpl, environments, cu
       const signIn = await Promise.resolve().then(() => linkHeaders(env)).catch(() => ({}));
       const ended = await runDeviceLink({
         url: linkUrl(env.origin, linkPath(grant.id)), signal, WebSocket: linkSocket, egress, traffic: traffic(env.id), onStream: browsed(env), chrome,
-        lends: () => ({ internet: lendsInternet(grant), chrome: grant.chrome === true && supportsChrome.has(env.id) }),
+        lends: () => ({ internet: grant.cloud ? lendsInternet(grant) : supportsLink.has(env.id), chrome: grant.chrome === true && supportsChrome.has(env.id) }),
         headers: { ...signIn, origin: env.origin, ...BACKGROUND_HEADERS, "x-omb-computer-secret": grant.secret },
         onOpen: () => { opened = true; failures = 0; linked.add(env.id); changed(); },
       });
@@ -431,7 +432,7 @@ export function createComputerSharing({ file, fetch: fetchImpl, environments, cu
             folders: folders.map(({ id, name, write }) => ({ id, name, write })), terminal: grant.terminal, computer: grant.computer,
             // So My Cloud's bots say "your PC" on Windows and "your Mac" only on a Mac; only a server that takes it gets it.
             ...(supportsDetails.has(env.id) && LENT_PLATFORMS.has(process.platform) ? { platform: process.platform } : {}),
-            ...(grant.cloud && supportsLink.has(env.id) ? { internet: lendsInternet(grant) } : {}),
+            ...(supportsLink.has(env.id) ? { internet: grant.cloud ? lendsInternet(grant) : true } : {}),
             ...(grant.cloud && supportsChrome.has(env.id) ? { chrome: grant.chrome === true } : {}),
             ...(supportsTimeouts.has(env.id) ? { commandTimeouts: true } : {}),
             ...(supportsEdits.has(env.id) ? { fileEdits: true } : {}),
@@ -439,7 +440,7 @@ export function createComputerSharing({ file, fetch: fetchImpl, environments, cu
           if (signal.aborted) break;
           status.set(env.id, { connected: true });
           changed();
-          if (supportsLink.has(env.id) && (lendsInternet(grant) || (grant.cloud && grant.chrome === true && supportsChrome.has(env.id)))) live.link ??= keepLink(env, grant, signal).catch(() => {});
+          if (supportsLink.has(env.id) && ((grant.cloud ? lendsInternet(grant) : true) || (grant.cloud && grant.chrome === true && supportsChrome.has(env.id)))) live.link ??= keepLink(env, grant, signal).catch(() => {});
           while (!signal.aborted) {
             await gate();
             awake();
@@ -535,9 +536,10 @@ export function createComputerSharing({ file, fetch: fetchImpl, environments, cu
   };
   /** Lent and connected, it says whether its internet connection is in use yet: "on", "connecting", or "unsupported" by
    * a Cloud too old for the device link. */
-  const internetState = (env, lent) => lendsInternet(lent) && lent.enabled === true && status.get(env.id)?.connected
+  const lendsConnection = (env, lent) => lent?.cloud ? lendsInternet(lent) : supportsLink.has(env.id);
+  const internetState = (env, lent) => lendsConnection(env, lent) && lent.enabled === true && status.get(env.id)?.connected
     ? { internet: true, link: !supportsLink.has(env.id) ? "unsupported" : linked.has(env.id) ? "on" : "connecting" }
-    : { internet: lendsInternet(lent) };
+    : { internet: lendsConnection(env, lent) };
   /** The same for the person's Chrome: "on", "connecting", or "unsupported" by a Cloud that does not take it. */
   const chromeState = (env, lent) => lent?.cloud && lent.chrome === true && lent.enabled === true && status.get(env.id)?.connected
     ? { chrome: true, chromeLink: !supportsChrome.has(env.id) ? "unsupported" : linked.has(env.id) ? "on" : "connecting" }

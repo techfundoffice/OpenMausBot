@@ -1,4 +1,4 @@
-// What `openmausbot serve` and `openmausbot pair` print for a pairing code. A browser on this computer is no longer the
+// What `ai-office-bot serve` and `ai-office-bot pair` print for a pairing code. A browser on this computer is no longer the
 // owner just by being here, so it signs in once with the link printed for it.
 import qrcode from "qrcode-terminal";
 
@@ -29,7 +29,7 @@ export function pairingBlock(input: {
     lines.push(qrToString(target));
     lines.push("");
     if (scanInvite) {
-      lines.push(`Scan that in the OpenMausBot app. For a browser instead, open the web`);
+      lines.push(`Scan that in the AI Office Bot app. For a browser instead, open the web`);
       lines.push(`address above and type the code.`);
     } else if (input.phone === "android") {
       lines.push(`That QR opens the web app. The Android app needs the phone-app link,`);
@@ -37,7 +37,7 @@ export function pairingBlock(input: {
       lines.push(`OMB_PUBLIC_URL, or open the web address above and type the code.`);
     } else if (input.inviteUrl) {
       lines.push(`Scan that with Camera for the browser, or paste the phone-app link`);
-      lines.push(`above into the OpenMausBot app.`);
+      lines.push(`above into the AI Office Bot app.`);
     }
   }
   return lines.join("\n");
@@ -48,7 +48,7 @@ export function browserSignInLines(localUrl: string, code: string, expiresAt: nu
   return [
     "Sign in from a browser on this computer with this link (single use, until",
     `${new Date(expiresAt).toLocaleTimeString()}): ${localUrl}`,
-    `or type the code ${code} on the sign-in page. Later: openmausbot pair`,
+    `or type the code ${code} on the sign-in page. Later: ai-office-bot pair`,
   ].join("\n");
 }
 
@@ -58,4 +58,10 @@ export function qrToString(text: string): string {
     out = rendered;
   });
   return out;
+}
+
+export const SERVICE_TRUST_HELP = "This server does not treat commands on this computer as its owner (OMB_LOOPBACK_TRUST=service, or a hosted workspace), so it will not pair devices or list sessions for them. Sign in as an admin and use Settings → Remote access, let people sign in with their email (ai-office-bot access add you@example.com), or restart the server with OMB_LOOPBACK_TRUST=owner.";
+
+export function refusedAsService(status: number, body: any): boolean {
+  return status === 403 && typeof body?.error === "string" && /shared server|Sign in through the workspace portal/.test(body.error);
 }

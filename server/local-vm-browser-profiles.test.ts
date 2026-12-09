@@ -19,10 +19,10 @@ const scratch = () => {
   return dir;
 };
 
-/** The exact printf the image runs to write prepare-openmausbot-workspace.sh, pointed at a scratch workspace. */
+/** The exact printf the image runs to write prepare-ai-office-bot-workspace.sh, pointed at a scratch workspace. */
 function prepareScript(dir: string, workspace: string): string {
   const dockerfile = managedImageDockerfile();
-  const end = dockerfile.indexOf("> /usr/local/bin/prepare-openmausbot-workspace.sh");
+  const end = dockerfile.indexOf("> /usr/local/bin/prepare-ai-office-bot-workspace.sh");
   const start = dockerfile.lastIndexOf("RUN printf", end);
   expect(start).toBeGreaterThan(-1);
   const script = join(dir, "prepare.sh");

@@ -12,7 +12,7 @@ import { execFile } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { isAbsolute } from "node:path";
 
-export const SETUP_COMMAND = "sudo openmausbot browser setup";
+export const SETUP_COMMAND = "sudo ai-office-bot browser setup";
 
 /** What Chrome prints before aborting when it cannot sandbox itself. */
 export const NO_SANDBOX_SIGNATURE = "No usable sandbox";
@@ -23,7 +23,7 @@ export function sandboxDisabled(env: Readonly<Record<string, string | undefined>
 
 /** Set on Ubuntu 23.10+: unprivileged user namespaces need an AppArmor profile. */
 export const USERNS_RESTRICTION = "/proc/sys/kernel/apparmor_restrict_unprivileged_userns";
-export const APPARMOR_PROFILE_NAME = "openmausbot-chrome";
+export const APPARMOR_PROFILE_NAME = "ai-office-bot-chrome";
 export const APPARMOR_PROFILE_PATH = `/etc/apparmor.d/${APPARMOR_PROFILE_NAME}`;
 
 /**
@@ -32,14 +32,15 @@ export const APPARMOR_PROFILE_PATH = `/etc/apparmor.d/${APPARMOR_PROFILE_NAME}`;
  * write, or a pattern, would let any program claim the exemption.
  */
 export function appArmorProfile(executable: string): string {
-  if (!isAbsolute(executable) || /[\s*?[\]{}"'\\^]/.test(executable) || !executable.startsWith("/opt/")) {
+  // The desktop package installs under /opt/<productName>, which holds spaces; AppArmor takes a quoted attachment.
+  if (!isAbsolute(executable) || /[^\S ]|[*?[\]{}"'\\^]/.test(executable) || !executable.startsWith("/opt/")) {
     throw new Error(`The browser's AppArmor exemption is only for a root-owned path under /opt, not ${executable}.`);
   }
-  return `# Written by \`openmausbot browser setup\`: lets OpenMausBot's Chrome use its sandbox.
+  return `# Written by \`ai-office-bot browser setup\`: lets AI Office Bot's Chrome use its sandbox.
 abi <abi/4.0>,
 include <tunables/global>
 
-profile ${APPARMOR_PROFILE_NAME} ${executable} flags=(unconfined) {
+profile ${APPARMOR_PROFILE_NAME} "${executable}" flags=(unconfined) {
   userns,
 
   include if exists <local/${APPARMOR_PROFILE_NAME}>

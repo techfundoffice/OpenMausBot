@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { runServiceCommand, serviceServeArgs } from "./service-cli.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
 
-describe("openmausbot service", () => {
+describe("ai-office-bot service", () => {
   let dir: string;
   const out: string[] = [];
   const err: string[] = [];
@@ -24,7 +24,7 @@ describe("openmausbot service", () => {
   });
 
   it("writes the unit next to the data and prints how to install it; refuses an npx cache", () => {
-    const code = runServiceCommand({ action: "install", dataDir: dir, port: 8799, domain: "maus.example.com", script: "/usr/lib/node_modules/openmausbot/cli.js", node: "/usr/bin/node", platform: "linux", home: "/home/maus", user: "maus" }, io);
+    const code = runServiceCommand({ action: "install", dataDir: dir, port: 8799, domain: "maus.example.com", script: "/usr/lib/node_modules/ai-office-bot/cli.js", node: "/usr/bin/node", platform: "linux", home: "/home/maus", user: "maus" }, io);
     expect(code).toBe(0);
     const unit = readFileSync(join(dir, "openmausbot.service"), "utf8");
     expect(unit).toContain("--domain maus.example.com");
@@ -33,14 +33,14 @@ describe("openmausbot service", () => {
     expect(out.join("\n")).toContain("no setcap is needed");
 
     out.length = 0;
-    const refused = runServiceCommand({ action: "install", dataDir: join(dir, "x"), port: 8799, script: "/home/maus/.npm/_npx/deadbeef/node_modules/openmausbot/cli.js", node: "/usr/bin/node", platform: "linux" }, io);
+    const refused = runServiceCommand({ action: "install", dataDir: join(dir, "x"), port: 8799, script: "/home/maus/.npm/_npx/deadbeef/node_modules/ai-office-bot/cli.js", node: "/usr/bin/node", platform: "linux" }, io);
     expect(refused).toBe(1);
-    expect(err.join("\n")).toMatch(/npm install -g openmausbot/);
+    expect(err.join("\n")).toMatch(/npm install -g ai-office-bot/);
     expect(existsSync(join(dir, "x", "openmausbot.service"))).toBe(false);
   });
 
   it("writes a launchd agent on macOS and explains uninstall on both", () => {
-    expect(runServiceCommand({ action: "install", dataDir: dir, port: 8799, tunnel: true, script: "/opt/homebrew/lib/node_modules/openmausbot/cli.js", node: "/opt/homebrew/bin/node", platform: "darwin", home: "/Users/maus" }, io)).toBe(0);
+    expect(runServiceCommand({ action: "install", dataDir: dir, port: 8799, tunnel: true, script: "/opt/homebrew/lib/node_modules/ai-office-bot/cli.js", node: "/opt/homebrew/bin/node", platform: "darwin", home: "/Users/maus" }, io)).toBe(0);
     expect(readFileSync(join(dir, "com.openmausbot.serve.plist"), "utf8")).toContain("<string>--tunnel</string>");
     expect(out.join("\n")).toContain("launchctl bootstrap");
     out.length = 0;
@@ -52,14 +52,14 @@ describe("openmausbot service", () => {
   it("--sentinel writes the scan's own schedule into its own folder, not the data dir, and only prints how to install it", () => {
     const sentinelOut = join(dir, "sentinel-state");
     const dataDir = join(dir, "data");
-    const base = { action: "install" as const, dataDir, port: 8799, sentinel: true, sentinelOut, script: "/usr/lib/node_modules/openmausbot/cli.js", node: "/usr/bin/node", exists: () => false };
+    const base = { action: "install" as const, dataDir, port: 8799, sentinel: true, sentinelOut, script: "/usr/lib/node_modules/ai-office-bot/cli.js", node: "/usr/bin/node", exists: () => false };
     expect(runServiceCommand({ ...base, platform: "darwin", home: "/Users/maus" }, io)).toBe(0);
     const plist = readFileSync(join(sentinelOut, "com.openmausbot.sentinel.plist"), "utf8");
     expect(plist).toContain("<string>sentinel</string>");
     expect(plist).toContain("<string>/usr/bin/node</string>");
     expect(plist).not.toContain("ELECTRON_RUN_AS_NODE");
     expect(plist).toContain(`<string>${sentinelOut}</string>`);
-    expect(out.join("\n")).toContain("openmausbot sentinel --check-install");
+    expect(out.join("\n")).toContain("ai-office-bot sentinel --check-install");
     expect(existsSync(dataDir)).toBe(false);
     expect(out.join("\n")).toContain("launchctl bootstrap gui/$(id -u) /Users/maus/Library/LaunchAgents/com.openmausbot.sentinel.plist");
     expect(out.join("\n")).toContain(`issues: ${join(sentinelOut, "issues.jsonl")}`);
@@ -76,16 +76,16 @@ describe("openmausbot service", () => {
     expect(out.join("\n")).toContain("systemctl --user disable --now openmausbot-sentinel.timer");
 
     // Windows gets a schtasks line, with the platform's own folder as --out
-    expect(runServiceCommand({ ...base, sentinelOut: undefined, platform: "win32", dataDir: "C:\\Users\\maus\\.openmausbot", home: "C:\\Users\\maus", env: {} }, io)).toBe(1);
-    expect(err.join("\n")).toContain('schtasks /Create /SC MINUTE /MO 2 /TN "OpenMausBot Sentinel" /TR "\\"/usr/bin/node\\" \\"/usr/lib/node_modules/openmausbot/cli.js\\" \\"sentinel\\"');
-    expect(err.join("\n")).toContain("\\\"--out\\\" \\\"C:\\Users\\maus\\AppData\\Local\\openmausbot-sentinel\\\"");
+    expect(runServiceCommand({ ...base, sentinelOut: undefined, platform: "win32", dataDir: "C:\\Users\\maus\\.ai-office-bot", home: "C:\\Users\\maus", env: {} }, io)).toBe(1);
+    expect(err.join("\n")).toContain('schtasks /Create /SC MINUTE /MO 2 /TN "AI Office Bot Sentinel" /TR "\\"/usr/bin/node\\" \\"/usr/lib/node_modules/ai-office-bot/cli.js\\" \\"sentinel\\"');
+    expect(err.join("\n")).toContain("\\\"--out\\\" \\\"C:\\Users\\maus\\AppData\\Local\\ai-office-bot-sentinel\\\"");
   });
 
   // Simulates a Linux install with the host's paths; on Windows those are backslash paths no Linux unit has.
   it.skipIf(process.platform === "win32")("--sentinel refuses an output folder the scan itself would refuse, before writing anything", () => {
     const dataDir = join(dir, "data");
     mkdirSync(dataDir);
-    const base = { action: "install" as const, dataDir, port: 8799, sentinel: true, script: "/usr/lib/node_modules/openmausbot/cli.js", node: "/usr/bin/node", exists: () => false };
+    const base = { action: "install" as const, dataDir, port: 8799, sentinel: true, script: "/usr/lib/node_modules/ai-office-bot/cli.js", node: "/usr/bin/node", exists: () => false };
     // XDG_STATE_HOME pointing into the data dir makes the default land there
     expect(runServiceCommand({ ...base, platform: "linux", home: join(dir, "home"), env: { XDG_STATE_HOME: join(dataDir, "state") } }, io)).toBe(1);
     expect(err.join("\n")).toContain("refusing to write issues inside the data dir");
@@ -99,14 +99,14 @@ describe("openmausbot service", () => {
 
   it("--sentinel prefers the installed app's own CLI over a checkout, which an update or Node upgrade would strand", () => {
     const sentinelOut = join(dir, "sentinel-state");
-    const app = "/Applications/OpenMausBot.app/Contents";
-    const checkout = { action: "install" as const, dataDir: join(dir, "data"), port: 8799, sentinel: true, sentinelOut, script: "/src/OpenMausBot/server/openmausbot.ts", node: "/home/maus/.nvm/versions/node/v24.0.0/bin/node", platform: "darwin" as const, home: "/Users/maus" };
+    const app = "/Applications/AI Office Bot.app/Contents";
+    const checkout = { action: "install" as const, dataDir: join(dir, "data"), port: 8799, sentinel: true, sentinelOut, script: "/src/AI Office Bot/server/ai-office-bot.ts", node: "/home/maus/.nvm/versions/node/v24.0.0/bin/node", platform: "darwin" as const, home: "/Users/maus" };
     expect(runServiceCommand({ ...checkout, exists: (path) => path.startsWith(app), hasSentinel: () => true }, io)).toBe(0);
     const plist = readFileSync(join(sentinelOut, "com.openmausbot.sentinel.plist"), "utf8");
-    expect(plist).toContain(`<string>${app}/MacOS/OpenMausBot</string>`);
-    expect(plist).toContain(`<string>${app}/Resources/server/openmausbot.js</string>`);
+    expect(plist).toContain(`<string>${app}/MacOS/AI Office Bot</string>`);
+    expect(plist).toContain(`<string>${app}/Resources/server/ai-office-bot.js</string>`);
     expect(plist).toContain("<key>ELECTRON_RUN_AS_NODE</key>");
-    expect(plist).not.toContain("openmausbot.ts");
+    expect(plist).not.toContain("ai-office-bot.ts");
     expect(out.join("\n")).toContain("runs the desktop app's own CLI");
 
     // an installed app from before Sentinel, or none: the checkout it was run

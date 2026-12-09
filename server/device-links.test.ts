@@ -119,7 +119,7 @@ describe("the device link", () => {
     const site = await website();
     const id = await home.register();
     const mac = link(home.base, id, site.port);
-    await until(() => home.links.route(PERSON) !== null, "the link to be offered as a way out");
+    await until(() => home.links.route(PERSON) !== null && home.links.anyInternet() !== null, "the link to be offered as a way out");
     const answer = await fetchThrough(home.links.route(PERSON)!, "www.instagram.example");
     expect("text" in answer && answer.text).toContain("hello from www.instagram.example");
     expect(site.seen.map((entry) => entry.remotePort), "the website saw the computer's own connection").toEqual(mac.outgoing);

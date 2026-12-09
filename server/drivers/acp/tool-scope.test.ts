@@ -103,7 +103,7 @@ it.each(["--tools=write", "--disallowed-tools read_file", "--agent-profile", "--
 it("establishes the restricted Grok profile on the selected model without inheriting its default harness", async () => {
   const rpc = join(mkdtempSync(join(tmpdir(), "omb-grok-rpc-")), "requests.json"); directories.push(dirname(rpc));
   const f = await fixture(GrokAgentDriver, { FAKE_ACP_GROK_VERSION: "1.0.41", FAKE_ACP_SESSION_MODELS: "fake-acp-model", FAKE_ACP_RPC_DUMP: rpc });
-  await f.instance.adapter.sendTurn({ threadId: "pinned", text: "Must stay restricted", model: "fake-acp-model", toolScope: { allow: [] } });
+  await f.instance.adapter.sendTurn({ threadId: "pinned", cwd: dirname(f.dump), text: "Must stay restricted", model: "fake-acp-model", toolScope: { allow: [] } });
   await f.recorder.until(event => event.type === "turn.completed");
   const launch = JSON.parse(readFileSync(f.dump, "utf8"));
   expect(launch.env.GROK_AGENT).toBe("grok-build");
@@ -116,7 +116,7 @@ it("establishes the restricted Grok profile on the selected model without inheri
 
 it("refuses a restricted Grok prompt when its selected model cannot be confirmed", async () => {
   const f = await fixture(GrokAgentDriver, { FAKE_ACP_GROK_VERSION: "1.0.41" });
-  await f.instance.adapter.sendTurn({ threadId: "missing-model", text: "Must not run", model: "fake-acp-model", toolScope: { allow: [] } });
+  await f.instance.adapter.sendTurn({ threadId: "missing-model", cwd: dirname(f.dump), text: "Must not run", model: "fake-acp-model", toolScope: { allow: [] } });
   await f.recorder.until(event => event.type === "turn.completed");
   expect(f.recorder.events.some(event => event.type === "runtime.error" && /confirm.*selected model/.test(event.message))).toBe(true);
 });

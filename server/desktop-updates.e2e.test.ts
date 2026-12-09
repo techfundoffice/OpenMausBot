@@ -23,7 +23,7 @@ const FAKE_DOCKER = `#!/bin/sh
 PATH="/usr/bin:/bin:$PATH"
 printf '%s\\n' "$*" >> "$FAKE_DOCKER_LOG"
 case "$*" in
-  *" image inspect "*) echo "Error response from daemon: No such image: openmausbot" >&2; exit 1 ;;
+  *" image inspect "*) echo "Error response from daemon: No such image: ai-office-bot" >&2; exit 1 ;;
   *" container ls "*) ;;
   "-H ssh://old-vps inspect "*) for arg in "$@"; do name="$arg"; done; sed "s|__NAME__|$name|g" "$FAKE_DOCKER_DIR/vps-container.json" ;;
   *" inspect "*) for arg in "$@"; do name="$arg"; done; echo "Error: No such object: $name" >&2; exit 1 ;;

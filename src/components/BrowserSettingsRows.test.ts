@@ -5,7 +5,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { setLocale } from "@/lib/i18n";
-import { NewBrowserSettings } from "./BrowserSettingsRows";
+import { HomeConnectionSettings, NewBrowserSettings } from "./BrowserSettingsRows";
 
 const fixture = vi.hoisted(() => ({
   config: undefined as Record<string, unknown> | undefined,
@@ -69,5 +69,24 @@ describe("New browser setting", () => {
       body: JSON.stringify({ browserEngine: { engine: "agent-browser" } }),
     });
     expect(toggle().getAttribute("aria-checked")).toBe("true");
+  });
+});
+
+describe("Home connection", () => {
+  const renderHome = () => flushSync(() => root.render(createElement(HomeConnectionSettings)));
+  const homeToggle = () => host.querySelector<HTMLButtonElement>('button[aria-label="Use the paired computer\'s connection"]')!;
+
+  it("saves the switch beside the allow list the server already has", async () => {
+    fixture.config = { browserEngine: { egress: { allow: ["10.0.0.5"], localNetwork: false, home: { on: false } } } };
+    const saved = { browserEngine: { egress: { allow: ["10.0.0.5"], localNetwork: false, home: { on: true } } } };
+    fixture.api.mockResolvedValue(saved);
+    renderHome();
+    expect(homeToggle().getAttribute("aria-checked")).toBe("false");
+    flushSync(() => homeToggle().click());
+    await vi.waitFor(() => expect(fixture.dispatch).toHaveBeenCalledWith({ type: "configStatus", config: saved }));
+    expect(fixture.api).toHaveBeenCalledExactlyOnceWith("/api/config", {
+      method: "PATCH",
+      body: JSON.stringify({ browserEngine: { egress: { allow: ["10.0.0.5"], localNetwork: false, home: { on: true } } } }),
+    });
   });
 });

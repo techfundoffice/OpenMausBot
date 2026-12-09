@@ -38,7 +38,7 @@ const controlReady = controlToken ? Promise.resolve() : new Promise<void>((resol
 parentPort?.on("message", ({ data }) => {
   if (!data || typeof data !== "object") return;
   const message = data as Record<string, unknown>;
-  if (message.type !== "openmausbot:companion-mutation-token") return;
+  if (message.type !== "ai-office-bot:companion-mutation-token") return;
   if (typeof message.token === "string" && /^[A-Za-z0-9_-]{43}$/.test(message.token)) {
     mutationToken = message.token;
   }
@@ -81,7 +81,7 @@ const conflict = (name: string, port: number): string | null => {
  * startup. Failures fall back: no part of pairing depends on the name. */
 let cachedName = process.env.OMB_COMPANION_NAME?.trim() || "";
 
-const machineName = (): string => cachedName || "OpenMausBot";
+const machineName = (): string => cachedName || "AI Office Bot";
 
 async function refreshMachineName(): Promise<void> {
   if (cachedName) return;
